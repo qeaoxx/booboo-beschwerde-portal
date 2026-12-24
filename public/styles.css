@@ -215,6 +215,13 @@ legend.cell-label + * { clear: both; }
 .reply :is(h3, h4) { font-size: .9375rem; }
 .reply p { white-space: pre-line; overflow-wrap: anywhere; }
 
+.reactions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.reaction { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 6px 16px 6px 10px; border: 1.5px solid var(--field-line); border-radius: 99px; background: #fff; font-weight: 700; }
+.reaction .heart, .ticket .reaction .heart { width: 28px; height: 26px; }
+.reaction:hover { background: var(--blush); }
+.reaction[aria-pressed="true"] { border-color: var(--wine); background: #f9c4d2; }
+.feedback { display: flex; align-items: center; gap: 14px; margin-top: 24px; padding: 14px 18px; border-radius: 18px; background: var(--tile); font-weight: 700; }
+
 /* Postfach ------------------------------------------------------------ */
 body:has(#admin-view:not([hidden]))::before { content: ""; flex: none; height: calc(46px + env(safe-area-inset-top)); background: url("/art/markise.svg") repeat-x 50% 100%; }
 .office { flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; padding: 26px var(--gutter) 40px; }

@@ -1,14 +1,8 @@
 name: Deploy Booboo maintenance worker
 
+# Nur von Hand: Der Worker ist optional, das Postfach räumt selbst auf.
+# Zum Deployen braucht das Cloudflare-Token die Berechtigung „Workers Scripts: Edit“.
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/deploy-maintenance.yml'
-      - 'maintenance-worker/**'
-      - 'lib/**'
-      - 'migrations/**'
-      - 'package.json'
   workflow_dispatch:
 
 permissions:

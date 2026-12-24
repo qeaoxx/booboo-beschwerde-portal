@@ -11,6 +11,7 @@ import {
   isPortalSession,
   passwordMatches,
   recordLoginFailure,
+  shouldRenewPortalSession,
 } from '../lib/security.js';
 
 // Gestaltung ohne private Inhalte: wird auch für die Anmeldeseite und das App-Symbol gebraucht.
@@ -97,7 +98,12 @@ export async function onRequest(context) {
 
   const isApi = url.pathname.startsWith('/api/');
   try {
-    return secured(await context.next(), { cacheControl: isApi ? 'private, no-store' : assetCacheControl(url.pathname) });
+    const response = secured(await context.next(), { cacheControl: isApi ? 'private, no-store' : assetCacheControl(url.pathname) });
+    // Wer das Portal benutzt, bleibt angemeldet. Nur beim Seitenaufruf, damit keine späte Antwort ein Abmelden aufhebt.
+    if (url.pathname === '/' && request.method === 'GET' && shouldRenewPortalSession(request)) {
+      response.headers.append('Set-Cookie', await createSessionCookie(PORTAL_COOKIE, password, 'portal', PORTAL_SESSION_SECONDS));
+    }
+    return response;
   } catch (error) {
     logError('unhandled_request_error', error, { requestId: requestId(request), path: url.pathname });
     const message = 'Da ist etwas schiefgelaufen. Bitte versuch es gleich noch einmal.';

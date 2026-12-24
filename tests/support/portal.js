@@ -4,6 +4,7 @@ import { onRequest as middleware } from '../../functions/_middleware.js';
 import * as complaints from '../../functions/api/complaints/index.js';
 import * as complaint from '../../functions/api/complaints/[id].js';
 import * as restore from '../../functions/api/complaints/[id]/restore.js';
+import * as reaction from '../../functions/api/complaints/reaction.js';
 import * as status from '../../functions/api/complaints/status.js';
 import * as photo from '../../functions/api/photos/[id].js';
 import * as session from '../../functions/api/admin/session.js';
@@ -16,6 +17,7 @@ const ORIGIN = 'https://portal.test';
 const ROUTES = [
   [/^\/api\/complaints$/, complaints],
   [/^\/api\/complaints\/status$/, status],
+  [/^\/api\/complaints\/reaction$/, reaction],
   [/^\/api\/complaints\/([^/]+)\/restore$/, restore],
   [/^\/api\/complaints\/([^/]+)$/, complaint],
   [/^\/api\/photos\/([^/]+)$/, photo],

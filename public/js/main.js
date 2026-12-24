@@ -17,7 +17,7 @@ function route() {
   document.title = office ? 'Postfach – Booboo Beschwerde Portal' : 'Booboo Beschwerde Portal';
   if (office) {
     if (changed) window.scrollTo(0, 0);
-    openOffice(id);
+    openOffice(id, changed);
     return;
   }
   if (changed) showForm();

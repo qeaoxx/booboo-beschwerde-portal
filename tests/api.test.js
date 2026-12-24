@@ -258,3 +258,24 @@ test('opening the inbox finishes photo deletions that failed earlier', async () 
   assert.equal(data.cleanupJobs, 0);
   assert.equal(portal.env.PHOTOS.entries.has('complaints/weg/z/original'), false);
 });
+
+test('using the portal renews the login after a day, never on API answers or after logout', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const portal = createPortal();
+  await portal.enter();
+  const cookie = () => portal.cookies.get('booboo_gate');
+  const first = cookie();
+  await portal.send('/');
+  assert.equal(cookie(), first, 'a fresh login is left alone');
+  t.mock.timers.tick(10 * 24 * 3600 * 1000);
+  await portal.send('/api/complaints');
+  assert.equal(cookie(), first);
+  await portal.send('/');
+  assert.notEqual(cookie(), first);
+  t.mock.timers.tick(10 * 24 * 3600 * 1000);
+  assert.equal((await portal.send('/')).status, 200, 'day 20 without a new password');
+  t.mock.timers.tick(15 * 24 * 3600 * 1000);
+  const expired = await portal.send('/');
+  assert.equal(expired.status, 303);
+  assert.deepEqual(expired.headers.getSetCookie(), [], 'an expired login is not revived');
+});

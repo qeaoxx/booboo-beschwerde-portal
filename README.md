@@ -41,6 +41,6 @@ Beschwerden liegen in D1, Fotos in KV. Gelöscht wird nur von Hand: Was im Papie
 
 Ein verschlüsseltes Backup lässt sich im Postfach unter „Sicherung und Speicher“ erstellen und wieder öffnen. Beim Zurückholen werden nur Beschwerden ergänzt, die fehlen; vorhandene bleiben unverändert.
 
-Wer eine Beschwerde einreicht, sieht Stempel und Antwort am Schalter unter „Deine Beschwerden“. Dafür merkt sich der Browser die zufälligen IDs der eigenen Beschwerden; ohne Dashboard-Passwort lässt sich das Postfach nicht auflisten. Auf einem anderen Gerät oder nach dem Löschen der Browserdaten ist diese Übersicht leer, die Beschwerden selbst bleiben im Postfach.
+Wer eine Beschwerde einreicht, sieht Stempel und Antwort am Schalter unter „Deine Beschwerden“. Auf eine Antwort lässt sich dort mit „Angenommen“ oder „Da fehlt noch was“ reagieren. Dafür merkt sich der Browser die zufälligen IDs der eigenen Beschwerden; ohne Dashboard-Passwort lässt sich das Postfach nicht auflisten. Auf einem anderen Gerät oder nach dem Löschen der Browserdaten ist diese Übersicht leer, die Beschwerden selbst bleiben im Postfach.
 
 Schemaänderungen sind fortlaufende D1-Migrationen unter `migrations/`. Migrationen werden nicht nachträglich umgeschrieben; die Bereinigungsmigration entfernt nur nicht mehr benötigte Zustelltabellen, nicht Beschwerden oder Fotos.

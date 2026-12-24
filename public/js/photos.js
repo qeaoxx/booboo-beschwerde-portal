@@ -87,6 +87,18 @@ export function setupPhotoViewer() {
   $('#photo-next').addEventListener('click', () => step(1));
   $('#photo-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => $('#photo-stage').replaceChildren());
+  let start = null;
+  const stage = $('#photo-stage');
+  stage.addEventListener('touchstart', (event) => {
+    const zoomed = (window.visualViewport?.scale || 1) > 1.05;
+    start = event.touches.length === 1 && !zoomed ? event.touches[0] : null;
+  }, { passive: true });
+  stage.addEventListener('touchend', (event) => {
+    if (!start) return;
+    const [x, y] = [event.changedTouches[0].clientX - start.clientX, event.changedTouches[0].clientY - start.clientY];
+    start = null;
+    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) step(x < 0 ? 1 : -1);
+  });
   dialog.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowLeft') step(-1);
     if (event.key === 'ArrowRight') step(1);

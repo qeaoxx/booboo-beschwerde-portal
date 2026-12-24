@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { setupBackup } from './backup.js';
 import { openPhotos, photoImage } from './photos.js';
-import { renewPush } from './push.js';
+import { clearNotifications, renewPush } from './push.js';
 import {
   $, $$, PRIORITIES, STATUSES, caseNumber, confirmDialog, el, emptyNote, formatBytes, formatDate, moodHeart, moodName, plural, say, stamp, toast,
 } from './ui.js';
@@ -9,6 +9,10 @@ import {
 const PRIORITY_RANK = { urgent: 0, high: 1, normal: 2, low: 3 };
 const REFRESH_MS = 60_000;
 const SESSION_OVER = 'Deine Sitzung ist abgelaufen. Bitte melde dich neu an.';
+const REACTIONS = {
+  accepted: { mood: '💗', short: 'Angenommen', text: 'Deine Antwort wurde angenommen.' },
+  more: { mood: '🙄', short: 'Da fehlt noch was', text: 'Da fehlt noch was. Ergänze deine Antwort, dann klingelt es am Schalter erneut.' },
+};
 const EVENT_FIELDS = { responseText: 'Antwort', resolutionText: 'Wiedergutmachung', dueAt: 'Wiedervorlage', title: 'Titel', details: 'Beschreibung', category: 'Kategorie', priority: 'Dringlichkeit', mood: 'Stimmung' };
 
 const view = { filter: 'all', query: '', category: '', priority: '', sort: 'newest', openId: '' };
@@ -139,6 +143,7 @@ function row(item, currentId) {
       formatDate(item.createdAt, true),
       PRIORITIES[item.priority],
       item.photos.length ? plural(item.photos.length, 'Foto', 'Fotos') : '',
+      REACTIONS[item.reaction]?.short,
       isDue(item) ? 'Wiedervorlage fällig' : '',
     ].filter(Boolean).join(', '))),
   !inTrash(item) && stamp(item.status)));
@@ -191,6 +196,7 @@ function describeEvent(event) {
   if (event.type === 'created') return 'Eingereicht';
   if (event.type === 'deleted') return 'In den Papierkorb gelegt';
   if (event.type === 'restored') return 'Aus dem Papierkorb geholt';
+  if (event.type === 'reaction') return `Rückmeldung: ${REACTIONS[event.payload?.reaction]?.short || '?'}`;
   if (event.type === 'imported') return 'Aus einem Backup zurückgeholt';
   if (event.type === 'status_changed') return `${labels[event.payload?.from] || '?'} → ${labels[event.payload?.to] || '?'}`;
   const fields = (event.payload?.fields || []).map((name) => EVENT_FIELDS[name]).filter(Boolean);
@@ -327,6 +333,7 @@ function renderCase(item) {
           el('button', { class: 'button button-soft', type: 'button', onclick: (event) => purge(item, event.currentTarget) }, 'Endgültig löschen')))
       : el('div', {},
         el('h3', {}, 'Stempel'), statusSwitch(item),
+        REACTIONS[item.reaction] ? el('p', { class: 'feedback' }, moodHeart(REACTIONS[item.reaction].mood), el('span', {}, REACTIONS[item.reaction].text)) : '',
         replyForm(item)),
     el('details', { class: 'case-history', open: !isNew && $('.case-history', box)?.open }, el('summary', {}, 'Verlauf'), historyList(item.id)),
     inTrash(item) ? '' : el('div', { class: 'case-actions' },
@@ -334,6 +341,7 @@ function renderCase(item) {
       el('button', { class: 'link', type: 'button', onclick: (event) => discard(item, event.currentTarget) }, 'In den Papierkorb')),
   );
   loadHistory(item.id);
+  if (view.openId === item.id) clearNotifications([item.id]);
 }
 
 function render() {
@@ -534,7 +542,7 @@ async function repairOrphans() {
 
 let listScroll = 0;
 
-export function openOffice(id) {
+export function openOffice(id, entered = false) {
   const changed = view.openId !== id;
   const narrow = !matchMedia('(min-width: 900px)').matches;
   if (!view.openId && id) listScroll = window.scrollY;
@@ -550,7 +558,7 @@ export function openOffice(id) {
     $('#case h2').focus({ preventScroll: true });
     if (narrow) window.scrollTo({ top: 0, behavior: 'instant' });
   } else if (changed && !id && narrow) window.scrollTo({ top: listScroll, behavior: 'instant' });
-  if ((id && !item) || Date.now() - loadedAt > REFRESH_MS) refresh();
+  if (entered || (id && !item) || Date.now() - loadedAt > REFRESH_MS) refresh();
 }
 
 export function setupOffice() {

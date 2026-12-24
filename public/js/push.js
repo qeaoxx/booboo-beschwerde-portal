@@ -103,6 +103,14 @@ export async function renewPush(area) {
   } catch { /* Beim nächsten Öffnen wird es erneut versucht. */ }
 }
 
+/** Räumt Benachrichtigungen weg, deren Beschwerde gerade gelesen wird. */
+export async function clearNotifications(ids) {
+  if (!supported || !ids.length) return;
+  const registration = await navigator.serviceWorker.getRegistration().catch(() => null);
+  const shown = await registration?.getNotifications?.().catch(() => []) || [];
+  shown.filter((notification) => ids.includes(notification.tag)).forEach((notification) => notification.close());
+}
+
 /** Beim Abmelden soll das Gerät keine privaten Titel mehr anzeigen. */
 export async function forgetPush() {
   if (!supported || !enabledAreas().length) return;

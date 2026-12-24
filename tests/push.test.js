@@ -74,7 +74,7 @@ test('a new complaint reaches the office, an answer reaches the counter, each on
   await portal.submit({ submissionId });
   await portal.settled();
   assert.deepEqual(sent.map((item) => item.url), [office.subscription.endpoint]);
-  assert.deepEqual(await office.open(sent[0].body), { title: 'Dringende Beschwerde 😤', body: 'Die letzte Pommes – „weg“', url: `/#admin/${submissionId}`, tag: submissionId });
+  assert.deepEqual(await office.open(sent[0].body), { title: 'Dringende Beschwerde 😤', body: 'Die letzte Pommes – „weg“', url: `/#admin/${submissionId}`, tag: submissionId, badge: 1 });
   sent.length = 0;
 
   const patch = async (body) => { await portal.json(`/api/complaints/${submissionId}`, { method: 'PATCH', body }); await portal.settled(); };
@@ -167,4 +167,41 @@ test('the live database gets the new table on first use without touching its con
   assert.deepEqual(db.rows('SELECT * FROM complaints c JOIN complaint_state s ON s.complaint_id = c.id'), before);
   db.migrate();
   assert.equal(db.rows('SELECT * FROM push_subscriptions').length, 1);
+});
+
+test('the submitter can react to an answer, and a new answer asks again', async (t) => {
+  const sent = pushService(t);
+  const portal = await openPortal();
+  const office = await device('office');
+  await subscribe(portal, 'office', office, { quiet: true });
+  const { id } = await portal.submit();
+  const react = async (reaction, target = id) => { const result = await portal.json('/api/complaints/reaction', { method: 'POST', body: { id: target, reaction } }); await portal.settled(); return result.status; };
+  const seen = async () => [
+    (await portal.json('/api/complaints')).data.complaints[0].reaction,
+    (await portal.json(`/api/complaints/${id}`)).data.complaint.reaction,
+    (await portal.json('/api/complaints/status', { method: 'POST', body: { ids: [id] } })).data.complaints[0].reaction,
+  ];
+  const patch = (body) => portal.json(`/api/complaints/${id}`, { method: 'PATCH', body });
+  await portal.settled();
+  sent.length = 0;
+
+  assert.equal(await react('accepted'), 409, 'nothing to accept yet');
+  await patch({ responseText: 'Tut mir leid.' });
+  assert.equal(await react('more'), 200);
+  assert.equal(await react('more'), 200);
+  assert.deepEqual(await seen(), ['more', 'more', 'more']);
+  assert.equal(sent.length, 1, 'the same reaction rings once');
+  assert.equal((await office.open(sent[0].body)).title, 'Da fehlt noch was 🙄');
+
+  await patch({ status: 'heard' });
+  assert.deepEqual(await seen(), ['more', 'more', 'more'], 'a stamp keeps the reaction');
+  await patch({ responseText: 'Tut mir sehr leid.' });
+  assert.deepEqual(await seen(), [null, null, null]);
+  assert.equal(await react('accepted'), 200);
+  assert.deepEqual(await seen(), ['accepted', 'accepted', 'accepted']);
+
+  assert.equal(await react('toString'), 400);
+  assert.equal(await react('accepted', crypto.randomUUID()), 404);
+  await portal.send(`/api/complaints/${id}`, { method: 'DELETE' });
+  assert.equal(await react('more'), 404);
 });

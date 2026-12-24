@@ -1,4 +1,4 @@
-import { attachPhotos, complaintFromRow } from '../../../lib/complaints.js';
+import { attachPhotos, complaintFromRow, loadReactions } from '../../../lib/complaints.js';
 import { json, logError, requestId, requireSameOrigin } from '../../../lib/http.js';
 import { notify } from '../../../lib/push.js';
 import { ensureSchema } from '../../../lib/schema.js';
@@ -197,6 +197,8 @@ export async function onRequestGet({ request, env }) {
        ORDER BY p.created_at ASC`,
     ).bind(...complaints.map((item) => item.id)).all();
     attachPhotos(complaints, photoRows);
+    const reactions = await loadReactions(env.DB, complaints.map((item) => item.id));
+    for (const complaint of complaints) complaint.reaction = reactions.get(complaint.id) || null;
   } else {
     attachPhotos(complaints, []);
   }

@@ -1,4 +1,4 @@
-import { attachPhotos, complaintFromRow, deleteKvKeys, parsePayload } from '../../../lib/complaints.js';
+import { attachPhotos, complaintFromRow, deleteKvKeys, loadReactions, parsePayload } from '../../../lib/complaints.js';
 import { json, logError, requireSameOrigin } from '../../../lib/http.js';
 import { notify } from '../../../lib/push.js';
 import { ensureSchema } from '../../../lib/schema.js';
@@ -54,6 +54,7 @@ async function loadComplaint(env, id) {
     payload: parsePayload(event.payload),
     createdAt: event.created_at,
   }));
+  complaint.reaction = (await loadReactions(env.DB, [id])).get(id) || null;
   return complaint;
 }
 

@@ -1,3 +1,4 @@
+import { loadReactions } from '../../../lib/complaints.js';
 import { json, requireSameOrigin } from '../../../lib/http.js';
 import { ensureSchema } from '../../../lib/schema.js';
 
@@ -26,6 +27,7 @@ export async function onRequestPost({ request, env }) {
      ORDER BY c.created_at DESC, c.id ASC`,
   ).bind(...ids).all();
 
+  const reactions = await loadReactions(env.DB, results.map((row) => row.id));
   return json({
     complaints: results.map((row) => ({
       id: row.id,
@@ -36,6 +38,7 @@ export async function onRequestPost({ request, env }) {
       createdAt: row.created_at,
       responseText: row.response_text || '',
       resolutionText: row.resolution_text || '',
+      reaction: reactions.get(row.id) || null,
     })),
   });
 }

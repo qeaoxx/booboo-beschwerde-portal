@@ -1,8 +1,8 @@
 import { api, upload } from './api.js';
 import { clerkSays, floatHearts, setClerkMood, setupClerk } from './clerk.js';
 import { MAX_PHOTOS, createThumbnail, mergePhotos } from './photos.js';
-import { forgetPush } from './push.js';
-import { $, caseNumber, el, formatBytes, formatDate, moodHeart, plural, say, stamp, storage } from './ui.js';
+import { clearNotifications, forgetPush } from './push.js';
+import { $, caseNumber, el, formatBytes, formatDate, moodHeart, plural, say, stamp, storage, toast } from './ui.js';
 
 const DRAFT = 'booboo-draft';
 const MINE = 'booboo-mine';
@@ -225,6 +225,38 @@ function renderMineBadge() {
   $('#mine-badge').textContent = `${fresh} neu`;
 }
 
+const REACTIONS = { accepted: ['💗', 'Angenommen'], more: ['🙄', 'Da fehlt noch was'] };
+
+function reactionButtons(item) {
+  return el('div', { class: 'reactions', role: 'group', 'aria-label': 'Deine Rückmeldung zur Antwort' }, Object.entries(REACTIONS).map(([reaction, [mood, label]]) => {
+    const heart = moodHeart(mood);
+    heart.setAttribute('aria-hidden', 'true');
+    return el('button', {
+      type: 'button',
+      class: 'reaction',
+      'aria-pressed': String(item.reaction === reaction),
+      onclick: async (event) => {
+        if (item.reaction === reaction) return;
+        const group = event.currentTarget.parentElement;
+        const buttons = [...group.children];
+        buttons.forEach((button) => { button.disabled = true; });
+        try {
+          await api('/api/complaints/reaction', { method: 'POST', body: { id: item.id, reaction } });
+          item.reaction = reaction;
+          if (reaction === 'accepted') floatHearts(event.target.closest('.reaction') || group, 10);
+          const next = reactionButtons(item);
+          group.replaceWith(next);
+          $('[aria-pressed="true"]', next).focus({ preventScroll: true });
+          toast(reaction === 'accepted' ? 'Angenommen. Das Postfach freut sich.' : 'Weitergeleitet. Da kommt bestimmt noch was.');
+        } catch (error) {
+          buttons.forEach((button) => { button.disabled = false; });
+          toast(error.message);
+        }
+      },
+    }, heart, label);
+  }));
+}
+
 function ticket(item) {
   return el('li', { class: 'ticket' },
     moodHeart(item.mood),
@@ -233,6 +265,7 @@ function ticket(item) {
       el('h3', {}, item.title),
       item.responseText && el('div', { class: 'reply' }, el('h4', {}, 'Antwort'), el('p', {}, item.responseText)),
       item.resolutionText && el('div', { class: 'reply' }, el('h4', {}, 'Wiedergutmachung'), el('p', {}, item.resolutionText)),
+      (item.responseText || item.resolutionText) && reactionButtons(item),
       !item.responseText && !item.resolutionText && el('p', { class: 'hint' }, item.status === 'new' ? 'Liegt im Postfach.' : 'Noch keine Antwort.')),
     stamp(item.status));
 }
@@ -253,6 +286,8 @@ export async function loadMine() {
 function markMineSeen() {
   storage.set(SEEN, Object.fromEntries(mine.map((item) => [item.id, signature(item)])));
   renderMineBadge();
+  clearNotifications(mine.map((item) => item.id));
+  navigator.clearAppBadge?.().catch(() => undefined);
 }
 
 export function setupCounter() {

@@ -23,6 +23,7 @@ self.addEventListener('push', (event) => {
       lang: 'de',
       data: { url: message.url || '/' },
     }),
+    message.badge ? self.navigator.setAppBadge?.(message.badge)?.catch(() => undefined) : undefined,
     windows().then((clients) => clients.forEach((client) => client.postMessage({ type: 'refresh' }))),
   ]));
 });
