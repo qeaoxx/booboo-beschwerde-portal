@@ -33,6 +33,17 @@ export function moodHeart(mood) {
   return svg;
 }
 
+/** Schlafende Katze für alles, was gerade leer ist. */
+export function emptyNote(tag, text) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'empty-cat');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', '#cat');
+  svg.append(use);
+  return el(tag, { class: 'empty' }, svg, el('span', {}, text));
+}
+
 export function stamp(status) {
   return el('span', { class: `stamp stamp-${status}` }, STATUSES[status] || status);
 }

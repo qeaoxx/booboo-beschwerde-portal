@@ -1,6 +1,7 @@
 import { api, upload } from './api.js';
+import { clerkSays, floatHearts, setClerkMood, setupClerk } from './clerk.js';
 import { MAX_PHOTOS, createThumbnail, mergePhotos } from './photos.js';
-import { $, caseNumber, el, formatBytes, formatDate, moodHeart, moodSymbol, plural, say, stamp, storage } from './ui.js';
+import { $, caseNumber, el, formatBytes, formatDate, moodHeart, plural, say, stamp, storage } from './ui.js';
 
 const DRAFT = 'booboo-draft';
 const MINE = 'booboo-mine';
@@ -19,11 +20,6 @@ let sending = false;
 let lastAttemptFailed = false;
 
 const field = (name) => form.elements[name];
-
-/** Der Schalterbeamte fühlt mit; ohne eigene Auswahl schaut er freundlich. */
-function syncClerk(mood = '') {
-  $('#clerk-face').setAttribute('href', moodSymbol(mood));
-}
 
 function syncTextareas() {
   detailsInput.style.height = 'auto';
@@ -62,7 +58,7 @@ function restoreDraft() {
     const match = [...field(name)].find((input) => input.value === draft[name]);
     if (match) match.checked = true;
   }
-  syncClerk(field('mood').value);
+  setClerkMood(field('mood').value);
   $('#draft-note').hidden = false;
 }
 
@@ -79,7 +75,7 @@ function resetForm() {
   say($('#photo-error'));
   renderPhotos();
   syncTextareas();
-  syncClerk();
+  setClerkMood();
 }
 
 /* ---------- Fotos ---------- */
@@ -194,6 +190,8 @@ function showReceipt({ id, title, photoCount }) {
   receipt.hidden = false;
   $('#receipt-title').focus({ preventScroll: true });
   $('.scene').scrollIntoView({ block: 'start', behavior: 'instant' });
+  clerkSays('Gestempelt! Das sehen wir uns an.', 6000);
+  setTimeout(() => floatHearts($('.stamp-big'), 14), 650);
   loadMine();
 }
 
@@ -257,6 +255,7 @@ function markMineSeen() {
 }
 
 export function setupCounter() {
+  setupClerk();
   $('#submission-id').value = crypto.randomUUID();
   restoreDraft();
   syncTextareas();
@@ -266,7 +265,7 @@ export function setupCounter() {
     if (event.target === photosInput) return;
     contentChanged();
     if (event.target === titleInput || event.target === detailsInput) fieldError(event.target, '');
-    if (event.target.name === 'mood') syncClerk(event.target.value);
+    if (event.target.name === 'mood') setClerkMood(event.target.value);
     syncTextareas();
     saveDraft();
   });

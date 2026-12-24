@@ -2,7 +2,7 @@ import { api } from './api.js';
 import { setupBackup } from './backup.js';
 import { openPhotos, photoImage } from './photos.js';
 import {
-  $, $$, PRIORITIES, STATUSES, caseNumber, confirmDialog, el, formatBytes, formatDate, moodHeart, moodName, plural, say, stamp, toast,
+  $, $$, PRIORITIES, STATUSES, caseNumber, confirmDialog, el, emptyNote, formatBytes, formatDate, moodHeart, moodName, plural, say, stamp, toast,
 } from './ui.js';
 
 const PRIORITY_RANK = { urgent: 0, high: 1, normal: 2, low: 3 };
@@ -165,7 +165,7 @@ function renderList(items, currentId) {
 
   $('#complaint-list').replaceChildren(...(items.length
     ? items.map((item) => row(item, currentId))
-    : [el('li', { class: 'empty' }, emptyText())]));
+    : [emptyNote('li', emptyText())]));
 }
 
 /* ---------- Geöffnete Beschwerde ---------- */
@@ -286,7 +286,7 @@ function renderCase(item) {
   const isNew = box.dataset.id !== (item?.id || '');
   box.dataset.id = item?.id || '';
   if (!item) {
-    box.replaceChildren(el('p', { class: 'empty' }, 'Hier erscheint die ausgewählte Beschwerde.'));
+    box.replaceChildren(emptyNote('p', 'Hier erscheint die ausgewählte Beschwerde.'));
     return;
   }
   const facts = [moodName(item.mood), item.category, PRIORITIES[item.priority]].filter(Boolean).join(', ');
