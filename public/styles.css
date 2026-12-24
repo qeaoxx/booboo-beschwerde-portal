@@ -190,6 +190,18 @@ legend.cell-label + * { clear: both; }
 .stamp-big { display: grid; padding: 8px 16px; border: 4px double var(--cherry); border-radius: 9px; color: var(--cherry); font-size: clamp(.95rem, 3vw, 1.3rem); text-align: center; transform: rotate(9deg); mix-blend-mode: multiply; }
 .stamp-big span { font-size: .72em; font-weight: 700; text-transform: none; letter-spacing: 0; }
 
+/* Klingel ------------------------------------------------------------- */
+.bell-card { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 22px; background: var(--paper); box-shadow: var(--lift); }
+.bell-card > svg { flex: none; width: 46px; height: 43px; }
+.bell-card > div { flex: 1; }
+.bell-card .button { flex: none; }
+.bell-text { font-weight: 700; }
+.bell-card:is(.is-on, .is-muted) { background: rgb(255 250 251 / .62); box-shadow: none; }
+.bell-card:is(.is-on, .is-muted) .bell-text { font-weight: 400; }
+.floor > .bell-card { max-width: 760px; margin: 0 auto; }
+.floor > .mine { margin-top: 44px; }
+#office-bell { margin-bottom: 24px; }
+
 /* Deine Beschwerden --------------------------------------------------- */
 .mine { max-width: 760px; margin: 20px auto 0; scroll-margin-top: 20px; }
 .mine > h2 { margin-bottom: 16px; }
@@ -295,7 +307,7 @@ summary { padding: 8px 0; font-weight: 700; }
 @media (max-width: 899px) {
   .desk:not(.is-open) .case, .desk.is-open .inbox { display: none; }
   .case-back { display: inline-block; }
-  #dashboard:has(.desk.is-open) :is(.office-head, .care) { display: none; }
+  #dashboard:has(.desk.is-open) :is(.office-head, .care, .bell-card) { display: none; }
 }
 @media (max-width: 560px) {
   h2 { font-size: 1.6rem; }
@@ -317,8 +329,11 @@ summary { padding: 8px 0; font-weight: 700; }
   .ticket-body { flex-basis: 70%; }
   .ticket .stamp { margin-left: 52px; }
   .office-nav { width: 100%; }
+  .bell-card { flex-wrap: wrap; }
+  .bell-card > div { flex-basis: 60%; }
+  .bell-card .button { width: 100%; }
   .office-nav { gap: 7px; }
-  .office-nav .button { flex: 1 1 auto; padding-inline: 9px; font-size: 1rem; }
+  .office-nav .button { flex: 1 1 auto; padding-inline: 7px; font-size: .9375rem; }
   .case { margin-inline: -6px; }
   .case-head { flex-wrap: wrap; gap: 12px; }
   .case-head .heart { width: 54px; height: 50px; }

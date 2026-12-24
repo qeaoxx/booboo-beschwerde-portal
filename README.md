@@ -18,6 +18,10 @@ Im Portal `#admin` öffnen und das Dashboard-Passwort eingeben. Das Passwort wir
 wrangler pages secret put BOOBOO_ADMIN_PASSWORD --project-name booboo-portal
 ```
 
+## Benachrichtigungen
+
+Im Postfach und am Schalter lässt sich pro Gerät eine Klingel einschalten (Web Push). Das Postfach klingelt bei neuen Beschwerden, der Schalter bei Antworten und Stempeln. Das dafür nötige Schlüsselpaar erzeugt das Portal beim ersten Gebrauch selbst und legt es in D1 ab; es ist nichts einzurichten. Auf dem iPhone (ab iOS 16.4) muss das Portal zuerst über „Zum Home-Bildschirm“ als App gespeichert werden.
+
 ## Kostenloses Hosting mit Cloudflare Pages und D1
 
 Das Projekt läuft auf Cloudflare Pages Functions mit D1 für die Beschwerden und Workers KV für die privaten Fotos. Für dieses kleine private Projekt ist das kostenlose Kontingent vorgesehen; die jeweiligen Nutzungsgrenzen gelten. Es ist kein R2- oder Zahlungsabo eingerichtet. Pro Beschwerde gelten maximal fünf Fotos (JPG, PNG, WebP oder iPhone-HEIC), 25 MB pro Foto und 80 MB insgesamt.

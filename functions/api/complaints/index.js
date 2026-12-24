@@ -1,5 +1,6 @@
 import { attachPhotos, complaintFromRow } from '../../../lib/complaints.js';
 import { json, logError, requestId, requireSameOrigin } from '../../../lib/http.js';
+import { notify } from '../../../lib/push.js';
 import { ensureSchema } from '../../../lib/schema.js';
 import { isAdminSession } from '../../../lib/security.js';
 import { cleanFilename, escapeLike, parseLimit, parsePage, validateComplaintForm } from '../../../lib/validation.js';
@@ -128,6 +129,12 @@ export async function onRequestPost(context) {
     return json({ error: 'Die Beschwerde konnte nicht sicher gespeichert werden. Bitte versuche es erneut.' }, 500);
   }
 
+  notify(context, 'office', {
+    title: `${complaint.priority === 'urgent' ? 'Dringende' : 'Neue'} Beschwerde ${complaint.mood}`,
+    body: complaint.title,
+    url: `/#admin/${complaint.id}`,
+    tag: complaint.id,
+  });
   return json({ complaint }, 201);
 }
 

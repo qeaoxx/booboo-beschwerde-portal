@@ -1,5 +1,6 @@
 import { attachPhotos, complaintFromRow, deleteKvKeys, parsePayload } from '../../../lib/complaints.js';
 import { json, logError, requireSameOrigin } from '../../../lib/http.js';
+import { notify } from '../../../lib/push.js';
 import { ensureSchema } from '../../../lib/schema.js';
 import { isAdminSession } from '../../../lib/security.js';
 import {
@@ -13,6 +14,15 @@ import {
 
 async function requireAdmin(request, env) {
   return await isAdminSession(request, env) ? null : json({ error: 'Dashboard-Anmeldung erforderlich.' }, 401);
+}
+
+/** Was die Person am Schalter erfahren soll – oder null, wenn sich für sie nichts geändert hat. */
+function newsFor(current, next) {
+  const answered = (next.responseText && next.responseText !== current.responseText)
+    || (next.resolutionText && next.resolutionText !== current.resolutionText);
+  if (answered) return 'Es gibt eine Antwort';
+  if (next.status === current.status) return null;
+  return { heard: 'Deine Beschwerde wurde gehört', resolved: 'Deine Beschwerde ist erledigt' }[next.status] || null;
 }
 
 async function loadComplaint(env, id) {
@@ -121,6 +131,8 @@ export async function onRequestPatch(context) {
     return json({ error: 'Die Änderung konnte nicht gespeichert werden.' }, 500);
   }
 
+  const news = newsFor(current, next);
+  if (news) notify(context, 'counter', { title: news, body: next.title, url: `/#meine/${current.id}`, tag: current.id });
   return json({ complaint: await loadComplaint(context.env, current.id) });
 }
 

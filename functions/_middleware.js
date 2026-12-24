@@ -14,7 +14,7 @@ import {
 } from '../lib/security.js';
 
 // Gestaltung ohne private Inhalte: wird auch für die Anmeldeseite und das App-Symbol gebraucht.
-const PUBLIC_ASSETS = /^\/(?:fonts\/[\w.-]+|icons\/[\w.-]+|art\/[\w.-]+|styles\.css|favicon\.svg|manifest\.webmanifest|robots\.txt)$/;
+const PUBLIC_ASSETS = /^\/(?:fonts\/[\w.-]+|icons\/[\w.-]+|art\/[\w.-]+|styles\.css|gate\.js|favicon\.svg|manifest\.webmanifest|robots\.txt)$/;
 
 function assetCacheControl(pathname) {
   if (pathname.startsWith('/fonts/')) return 'public, max-age=31536000, immutable';

@@ -9,6 +9,7 @@ import * as photo from '../../functions/api/photos/[id].js';
 import * as session from '../../functions/api/admin/session.js';
 import * as health from '../../functions/api/admin/health.js';
 import * as exportRoute from '../../functions/api/admin/export.js';
+import * as push from '../../functions/api/push.js';
 import * as importRoute from '../../functions/api/admin/import.js';
 
 const ORIGIN = 'https://portal.test';
@@ -22,6 +23,7 @@ const ROUTES = [
   [/^\/api\/admin\/health$/, health],
   [/^\/api\/admin\/export$/, exportRoute],
   [/^\/api\/admin\/import$/, importRoute],
+  [/^\/api\/push$/, push],
 ];
 
 /** D1-Schnittstelle über echtem SQLite: fehlerhaftes SQL schlägt hier genauso fehl wie in Produktion. */
@@ -104,6 +106,8 @@ export class TestKV {
 export function createPortal({ db = new TestD1().migrate(), assets = {} } = {}) {
   const env = { DB: db, PHOTOS: new TestKV(), BOOBOO_PORTAL_PASSWORD: 'portal-pw', BOOBOO_ADMIN_PASSWORD: 'admin-pw' };
   const cookies = new Map();
+  const background = [];
+  const waitUntil = (task) => { background.push(task); };
 
   async function send(path, { method = 'GET', body, headers = {} } = {}) {
     const init = { method, headers: { 'Sec-Fetch-Site': 'same-origin', Cookie: [...cookies].map((pair) => pair.join('=')).join('; '), ...headers } };
@@ -119,7 +123,7 @@ export function createPortal({ db = new TestD1().migrate(), assets = {} } = {}) 
         const match = pathname.match(pattern);
         if (!match) continue;
         const handler = module[`onRequest${method[0]}${method.slice(1).toLowerCase()}`];
-        return handler ? handler({ request, env, params: { id: match[1] } }) : new Response(null, { status: 405 });
+        return handler ? handler({ request, env, waitUntil, params: { id: match[1] } }) : new Response(null, { status: 405 });
       }
       return new Response('asset', { headers: { 'Content-Type': assets[pathname] || 'text/html' } });
     };
@@ -137,6 +141,7 @@ export function createPortal({ db = new TestD1().migrate(), assets = {} } = {}) 
     db,
     cookies,
     send,
+    settled: () => Promise.all(background.splice(0)),
     enter: () => send('/login', { method: 'POST', body: new URLSearchParams({ password: 'portal-pw' }) }),
     unlock: () => send('/api/admin/session', { method: 'POST', body: { password: 'admin-pw' } }),
     async submit(fields = {}, photos = []) {

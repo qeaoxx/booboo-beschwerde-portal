@@ -1,11 +1,12 @@
-import { loadMine, setupCounter, showForm } from './counter.js';
-import { openOffice, setupOffice } from './office.js';
+import { loadMine, rememberMine, setupCounter, showForm } from './counter.js';
+import { openOffice, refreshOffice, setupOffice } from './office.js';
 import { setupPhotoViewer } from './photos.js';
+import { renewPush, setupPush } from './push.js';
 import { $, setupDialogs } from './ui.js';
 
 let currentArea = '';
 
-/** Adressen: # = Schalter, #meine = eigene Beschwerden, #admin und #admin/<id> = Postfach. */
+/** Adressen: # = Schalter, #meine und #meine/<id> = eigene Beschwerden, #admin und #admin/<id> = Postfach. */
 function route() {
   const [area, id = ''] = location.hash.slice(1).split('/');
   const office = area === 'admin';
@@ -20,6 +21,8 @@ function route() {
     return;
   }
   if (changed) showForm();
+  // Aus einer Benachrichtigung: Ab jetzt gehört diese Beschwerde auch auf diesem Gerät dazu.
+  if (area === 'meine' && /^[0-9a-f-]{36}$/i.test(id)) rememberMine(id);
   if (area === 'meine') loadMine().then(() => $('#meine').scrollIntoView());
   else if (changed) {
     window.scrollTo(0, 0);
@@ -31,6 +34,8 @@ setupDialogs();
 setupPhotoViewer();
 setupCounter();
 setupOffice();
+setupPush(() => (currentArea === 'office' ? refreshOffice() : loadMine()));
+renewPush('counter');
 window.addEventListener('hashchange', route);
 route();
 
@@ -50,5 +55,3 @@ window.addEventListener('appinstalled', () => { $('#install-app').hidden = true;
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && currentArea === 'counter') loadMine();
 });
-
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => undefined);

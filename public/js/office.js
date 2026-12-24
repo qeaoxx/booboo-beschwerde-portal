@@ -1,6 +1,7 @@
 import { api } from './api.js';
 import { setupBackup } from './backup.js';
 import { openPhotos, photoImage } from './photos.js';
+import { renewPush } from './push.js';
 import {
   $, $$, PRIORITIES, STATUSES, caseNumber, confirmDialog, el, emptyNote, formatBytes, formatDate, moodHeart, moodName, plural, say, stamp, toast,
 } from './ui.js';
@@ -71,9 +72,14 @@ async function load(quiet) {
     loadedAt = Date.now();
     $('#desk').hidden = false;
     // Unveränderte Beschwerde stehen lassen: Wer gerade tippt, verliert sonst den Cursor.
-    if (shown && shown === JSON.stringify(find($('#case').dataset.id))) renderList(visibleItems(), $('#case').dataset.id);
+    const shownId = $('#case').dataset.id;
+    showWhereItIs(view.openId);
+    if (shown && (!view.openId || view.openId === shownId) && shown === JSON.stringify(find(shownId))) renderList(visibleItems(), shownId);
     else render();
-    if (!quiet) await loadHealth();
+    if (!quiet) {
+      renewPush('office');
+      await loadHealth();
+    }
   } catch (error) {
     if (error.status === 401) showLogin(SESSION_OVER);
     else if (!quiet) {
@@ -83,6 +89,16 @@ async function load(quiet) {
       say($('#dashboard-message'), error.message);
     }
   }
+}
+
+/** Wechselt vom oder zum Papierkorb, wenn die gesuchte Beschwerde dort liegt. */
+function showWhereItIs(id) {
+  const item = find(id);
+  if (item && inTrash(item) !== (view.filter === 'trash')) view.filter = inTrash(item) ? 'trash' : 'all';
+}
+
+export function refreshOffice() {
+  if (loadedAt && !$('dialog[open]')) refresh(true);
 }
 
 function refresh(quiet = false) {
@@ -524,7 +540,7 @@ export function openOffice(id) {
   if (!view.openId && id) listScroll = window.scrollY;
   view.openId = id;
   const item = find(id);
-  if (item && inTrash(item) !== (view.filter === 'trash')) view.filter = inTrash(item) ? 'trash' : 'all';
+  showWhereItIs(id);
   if (!loadedAt) {
     refresh();
     return;
@@ -534,7 +550,7 @@ export function openOffice(id) {
     $('#case h2').focus({ preventScroll: true });
     if (narrow) window.scrollTo({ top: 0, behavior: 'instant' });
   } else if (changed && !id && narrow) window.scrollTo({ top: listScroll, behavior: 'instant' });
-  if (Date.now() - loadedAt > 60_000) refresh();
+  if ((id && !item) || Date.now() - loadedAt > REFRESH_MS) refresh();
 }
 
 export function setupOffice() {

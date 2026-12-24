@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { attachPhotos, complaintFromRow, deleteKvKeys } from '../lib/complaints.js';
+import { SCHEMA_VERSION } from '../lib/schema.js';
 
 function fakeDb() {
   const calls = [];
@@ -15,7 +16,7 @@ function fakeDb() {
           return this;
         },
         async first() {
-          return { setting_value: '6' };
+          return { setting_value: SCHEMA_VERSION };
         },
         async run() {
           calls.push({ sql, values: this.values });

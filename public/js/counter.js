@@ -1,6 +1,7 @@
 import { api, upload } from './api.js';
 import { clerkSays, floatHearts, setClerkMood, setupClerk } from './clerk.js';
 import { MAX_PHOTOS, createThumbnail, mergePhotos } from './photos.js';
+import { forgetPush } from './push.js';
 import { $, caseNumber, el, formatBytes, formatDate, moodHeart, plural, say, stamp, storage } from './ui.js';
 
 const DRAFT = 'booboo-draft';
@@ -208,7 +209,7 @@ const mineIds = () => {
   return Array.isArray(ids) ? ids : [];
 };
 
-function rememberMine(id) {
+export function rememberMine(id) {
   storage.set(MINE, [id, ...mineIds().filter((known) => known !== id)].slice(0, 50));
 }
 
@@ -290,7 +291,13 @@ export function setupCounter() {
   });
 
   $('#new-complaint').addEventListener('click', () => { showForm(); form.scrollIntoView(); titleInput.focus({ preventScroll: true }); });
-  $('#logout-form').addEventListener('submit', () => storage.remove(DRAFT));
+  $('#logout-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    storage.remove(DRAFT);
+    // Höchstens kurz warten: Abmelden muss auch ohne Zustelldienst klappen.
+    await Promise.race([forgetPush().catch(() => undefined), new Promise((resolve) => { setTimeout(resolve, 2500); })]);
+    event.target.submit();
+  });
 
   new IntersectionObserver((entries) => {
     if (entries.some((entry) => entry.isIntersecting)) markMineSeen();

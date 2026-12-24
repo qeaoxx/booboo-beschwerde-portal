@@ -40,7 +40,7 @@ for migration in migration_files:
 version = connection.execute(
     "SELECT setting_value FROM portal_settings WHERE setting_key = 'schema_version'"
 ).fetchone()
-if version != ('6',):
+if version != ('7',):
     raise SystemExit(f'Unerwartete Schema-Version: {version!r}')
 
 complaint = connection.execute(
@@ -65,4 +65,4 @@ foreign_key_errors = connection.execute('PRAGMA foreign_key_check').fetchall()
 if foreign_key_errors:
     raise SystemExit(f'Foreign-Key-Fehler: {foreign_key_errors!r}')
 
-print(f'Migrationsprüfung erfolgreich: {len(migration_files)} Migrationen, Schema-Version 6, Beschwerden und Fotoobjekte bleiben erhalten.')
+print(f'Migrationsprüfung erfolgreich: {len(migration_files)} Migrationen, Schema-Version 7, Beschwerden und Fotoobjekte bleiben erhalten.')
