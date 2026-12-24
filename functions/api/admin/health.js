@@ -1,3 +1,4 @@
+import { retryCleanupJobs } from '../../../lib/complaints.js';
 import { json, logError, requireSameOrigin } from '../../../lib/http.js';
 import { ensureSchema } from '../../../lib/schema.js';
 import { isAdminSession } from '../../../lib/security.js';
@@ -46,6 +47,8 @@ async function integrity(env, { includeAll = false } = {}) {
 export async function onRequestGet({ request, env }) {
   if (!(await isAdminSession(request, env))) return json({ error: 'Dashboard-Anmeldung erforderlich.' }, 401);
   await ensureSchema(env.DB);
+  // Holt fehlgeschlagene Fotolöschungen nach, auch wenn kein Wartungs-Worker läuft.
+  await retryCleanupJobs(env).catch((error) => logError('cleanup_retry_failed', error));
   const deep = new URL(request.url).searchParams.get('deep') === '1';
   const [complaints, photos, cleanup] = await Promise.all([
     env.DB.prepare(`SELECT COUNT(*) AS count FROM complaints`).first(),

@@ -6,6 +6,7 @@ import {
 } from './ui.js';
 
 const PRIORITY_RANK = { urgent: 0, high: 1, normal: 2, low: 3 };
+const REFRESH_MS = 60_000;
 const SESSION_OVER = 'Deine Sitzung ist abgelaufen. Bitte melde dich neu an.';
 const EVENT_FIELDS = { responseText: 'Antwort', resolutionText: 'Wiedergutmachung', dueAt: 'Wiedervorlage', title: 'Titel', details: 'Beschreibung', category: 'Kategorie', priority: 'Dringlichkeit', mood: 'Stimmung' };
 
@@ -49,7 +50,7 @@ async function fetchAll(trashed) {
   }
 }
 
-async function load() {
+async function load(quiet) {
   say($('#dashboard-message'));
   try {
     const { authenticated } = await api('/api/admin/session');
@@ -64,15 +65,18 @@ async function load() {
       $('#desk').hidden = true;
     }
     const lists = await Promise.all([fetchAll(false), fetchAll(true)]);
+    const shown = JSON.stringify(find($('#case').dataset.id));
     [active, trash] = lists;
     events.clear();
     loadedAt = Date.now();
     $('#desk').hidden = false;
-    render();
-    await loadHealth();
+    // Unveränderte Beschwerde stehen lassen: Wer gerade tippt, verliert sonst den Cursor.
+    if (shown && shown === JSON.stringify(find($('#case').dataset.id))) renderList(visibleItems(), $('#case').dataset.id);
+    else render();
+    if (!quiet) await loadHealth();
   } catch (error) {
     if (error.status === 401) showLogin(SESSION_OVER);
-    else {
+    else if (!quiet) {
       $('#login-panel').hidden = true;
       $('#dashboard').hidden = false;
       if (!loadedAt) $('#office-summary').textContent = '';
@@ -81,8 +85,8 @@ async function load() {
   }
 }
 
-function refresh() {
-  loading ??= load().finally(() => { loading = null; });
+function refresh(quiet = false) {
+  loading ??= load(quiet).finally(() => { loading = null; });
   return loading;
 }
 
@@ -135,6 +139,12 @@ function emptyText() {
   }[view.filter];
 }
 
+/** Anzahl neuer Beschwerden im Tab und, wo möglich, am App-Symbol. */
+function announceNew(count) {
+  if (!$('#admin-view').hidden) document.title = `${count ? `(${count}) ` : ''}Postfach – Booboo Beschwerde Portal`;
+  (count ? navigator.setAppBadge?.(count) : navigator.clearAppBadge?.())?.catch(() => undefined);
+}
+
 function renderList(items, currentId) {
   const count = (status) => active.filter((item) => item.status === status).length;
   const counts = { all: active.length, new: count('new'), heard: count('heard'), resolved: count('resolved'), trash: trash.length };
@@ -142,6 +152,7 @@ function renderList(items, currentId) {
   for (const tab of $$('.tabs button')) tab.setAttribute('aria-pressed', String(tab.dataset.filter === view.filter));
 
   const due = active.filter(isDue).length;
+  announceNew(counts.new);
   $('#office-summary').textContent = [
     counts.new ? `${plural(counts.new, 'neue Beschwerde wartet', 'neue Beschwerden warten')} auf ein offenes Ohr.` : 'Keine neuen Beschwerden.',
     due ? `${plural(due, 'Wiedervorlage ist', 'Wiedervorlagen sind')} fällig.` : '',
@@ -164,6 +175,7 @@ function describeEvent(event) {
   if (event.type === 'created') return 'Eingereicht';
   if (event.type === 'deleted') return 'In den Papierkorb gelegt';
   if (event.type === 'restored') return 'Aus dem Papierkorb geholt';
+  if (event.type === 'imported') return 'Aus einem Backup zurückgeholt';
   if (event.type === 'status_changed') return `${labels[event.payload?.from] || '?'} → ${labels[event.payload?.to] || '?'}`;
   const fields = (event.payload?.fields || []).map((name) => EVENT_FIELDS[name]).filter(Boolean);
   return fields.length ? `Geändert: ${fields.join(', ')}` : 'Bearbeitet';
@@ -574,11 +586,18 @@ export function setupOffice() {
   $('#edit-form').addEventListener('submit', saveEdit);
   $('#deep-health').addEventListener('click', (event) => whileBusy(event.currentTarget, () => loadHealth(true)));
   $('#repair-orphans').addEventListener('click', (event) => whileBusy(event.currentTarget, repairOrphans));
-  setupBackup(() => photoBytes);
+  setupBackup({
+    getPhotoBytes: () => photoBytes,
+    refresh,
+    getKnownIds: () => new Set([...active, ...trash].map((item) => item.id)),
+    onError: report,
+  });
 
   window.addEventListener('beforeunload', (event) => { if (drafts.size) event.preventDefault(); });
-  document.addEventListener('visibilitychange', () => {
-    const typing = document.activeElement?.closest('.reply-form, dialog');
-    if (document.visibilityState === 'visible' && !$('#admin-view').hidden && loadedAt && !typing && Date.now() - loadedAt > 60_000) refresh();
-  });
+  const keepCurrent = () => {
+    const visible = document.visibilityState === 'visible' && !$('#admin-view').hidden;
+    if (visible && loadedAt && navigator.onLine && !$('dialog[open]') && Date.now() - loadedAt > REFRESH_MS - 1000) refresh(true);
+  };
+  document.addEventListener('visibilitychange', keepCurrent);
+  setInterval(keepCurrent, REFRESH_MS);
 }

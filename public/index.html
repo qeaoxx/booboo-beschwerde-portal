@@ -182,7 +182,7 @@
             <p id="health-message" class="hint" role="status"></p>
             <div class="care-actions">
               <button id="create-backup" class="button" type="button">Backup erstellen</button>
-              <button id="verify-backup" class="button button-soft" type="button">Backup prüfen</button>
+              <button id="verify-backup" class="button button-soft" type="button">Backup öffnen</button>
               <button id="deep-health" class="button button-soft" type="button">Speicher prüfen</button>
               <button id="repair-orphans" class="button button-soft" type="button" hidden>Verwaiste Dateien löschen</button>
               <input id="backup-file" type="file" accept=".booboo,application/octet-stream" hidden />
@@ -237,12 +237,14 @@
 
     <dialog id="verify-dialog" class="dialog dialog-small" aria-labelledby="verify-heading">
       <form id="verify-form" novalidate>
-        <h2 id="verify-heading">Backup prüfen</h2>
+        <h2 id="verify-heading">Backup öffnen</h2>
         <p id="verify-file-name"></p>
         <input type="text" name="username" value="backup" autocomplete="username" hidden />
-        <div class="cell"><label class="cell-label" for="verify-password">Backup-Passwort</label><input id="verify-password" type="password" autocomplete="current-password" required /></div>
+        <div id="verify-cell" class="cell"><label class="cell-label" for="verify-password">Backup-Passwort</label><input id="verify-password" type="password" autocomplete="current-password" required /></div>
+        <div id="verify-result" class="verify-result" hidden><p id="verify-summary"></p><p id="verify-missing"></p></div>
         <p id="verify-message" class="field-error" role="alert" hidden></p>
-        <div class="dialog-foot"><button class="button button-soft" data-close type="button">Abbrechen</button><button id="verify-submit" class="button" type="submit">Backup prüfen</button></div>
+        <p id="verify-status" class="hint" role="status"></p>
+        <div class="dialog-foot"><button class="button button-soft" data-close type="button">Schließen</button><button id="verify-submit" class="button" type="submit">Prüfen</button><button id="restore-backup" class="button" type="button" hidden></button></div>
       </form>
     </dialog>
 

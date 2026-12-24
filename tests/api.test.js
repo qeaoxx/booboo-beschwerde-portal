@@ -183,3 +183,78 @@ test('the export contains every complaint, photo and event', async () => {
   const { data } = await portal.json('/api/admin/export');
   assert.deepEqual([data.complaints.length, data.photos.length, data.events.length], [1, 1, 2]);
 });
+
+function importForm(backup, id, files = []) {
+  const form = new FormData();
+  form.set('record', JSON.stringify({
+    complaint: backup.complaints.find((item) => item.id === id),
+    photos: backup.photos.filter((photo) => photo.complaintId === id),
+    events: backup.events.filter((event) => event.complaintId === id),
+  }));
+  for (const file of files) {
+    form.append('photos', file, 'foto');
+    form.append('thumbnails', jpeg(), 'vorschau');
+  }
+  return form;
+}
+
+test('a purged complaint comes back from a backup with reply, history and photos', async () => {
+  const portal = await openPortal();
+  const { id } = await portal.submit({ priority: 'high' }, [jpeg('Größe.jpg')]);
+  await portal.send(`/api/complaints/${id}`, { method: 'PATCH', body: { status: 'resolved', responseText: 'Versprochen.' } });
+  const before = (await portal.json(`/api/complaints/${id}`)).data.complaint;
+  const { data: backup } = await portal.json('/api/admin/export');
+  await portal.send(`/api/complaints/${id}`, { method: 'DELETE' });
+  await portal.send(`/api/complaints/${id}?permanent=1`, { method: 'DELETE' });
+
+  const result = await portal.json('/api/admin/import', { method: 'POST', body: importForm(backup, id, [jpeg()]) });
+  assert.deepEqual([result.status, result.data], [201, { restored: true }]);
+  const after = (await portal.json(`/api/complaints/${id}`)).data.complaint;
+  for (const key of ['title', 'details', 'category', 'mood', 'status', 'priority', 'createdAt', 'updatedAt', 'resolvedAt', 'responseText', 'version']) assert.equal(after[key], before[key], key);
+  assert.deepEqual(after.events.map((event) => event.type), ['imported', 'status_changed', 'created']);
+  assert.deepEqual(after.photos.map((photo) => [photo.filename, photo.hasThumbnail]), [['Größe.jpg', true]]);
+  assert.equal((await portal.send(`/api/photos/${after.photos[0].id}`)).status, 200);
+});
+
+test('importing a backup never changes a complaint that still exists', async () => {
+  const portal = await openPortal();
+  const { id } = await portal.submit({}, [jpeg()]);
+  const { data: backup } = await portal.json('/api/admin/export');
+  await portal.send(`/api/complaints/${id}`, { method: 'PATCH', body: { responseText: 'Neuer als das Backup.' } });
+  await portal.send(`/api/complaints/${id}`, { method: 'DELETE' });
+  const dump = () => ['complaints', 'complaint_state', 'complaint_photos', 'complaint_events'].map((table) => portal.db.rows(`SELECT * FROM ${table}`));
+  const [rows, files] = [dump(), [...portal.env.PHOTOS.entries.keys()]];
+  const { data } = await portal.json('/api/admin/import', { method: 'POST', body: importForm(backup, id, [jpeg()]) });
+  assert.deepEqual(data, { restored: false });
+  assert.deepEqual(dump(), rows);
+  assert.deepEqual([...portal.env.PHOTOS.entries.keys()], files);
+});
+
+test('damaged backup entries and strangers are turned away without leaving anything behind', async () => {
+  const portal = await openPortal();
+  const { id } = await portal.submit({}, [jpeg()]);
+  const { data: backup } = await portal.json('/api/admin/export');
+  await portal.send(`/api/complaints/${id}`, { method: 'DELETE' });
+  await portal.send(`/api/complaints/${id}?permanent=1`, { method: 'DELETE' });
+  const send = (body) => portal.json('/api/admin/import', { method: 'POST', body });
+
+  assert.equal((await send(new FormData())).status, 400);
+  assert.equal((await send(importForm(backup, id, []))).status, 400, 'announced photo is missing');
+  assert.equal((await send(importForm(backup, id, [new File(['kein Bild'], 'x')]))).status, 400);
+  assert.equal((await send(importForm({ ...backup, complaints: [{ ...backup.complaints[0], id: '../x' }], photos: [], events: [] }, '../x'))).status, 400);
+  portal.db.sqlite.exec('ALTER TABLE complaint_events RENAME TO weg');
+  await quiet(async () => assert.equal((await send(importForm(backup, id, [jpeg()]))).status, 500));
+  assert.equal(portal.db.rows('SELECT * FROM complaints').length, 0);
+  assert.equal([...portal.env.PHOTOS.entries.keys()].filter((key) => key.startsWith('complaints/')).length, 0);
+  portal.cookies.delete('booboo_admin');
+  assert.equal((await send(importForm(backup, id, [jpeg()]))).status, 401);
+});
+
+test('opening the inbox finishes photo deletions that failed earlier', async () => {
+  const portal = await openPortal();
+  await portal.env.PHOTOS.put('complaints/weg/z/original', 'z');
+  portal.db.sqlite.exec("INSERT INTO cleanup_jobs (storage_key, kind, created_at) VALUES ('complaints/weg/z/original', 'photo', '2026-01-01')");
+  const { data } = await portal.json('/api/admin/health');
+  assert.equal(data.cleanupJobs, 0);
+  assert.equal(portal.env.PHOTOS.entries.has('complaints/weg/z/original'), false);
+});

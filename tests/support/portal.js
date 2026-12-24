@@ -9,6 +9,7 @@ import * as photo from '../../functions/api/photos/[id].js';
 import * as session from '../../functions/api/admin/session.js';
 import * as health from '../../functions/api/admin/health.js';
 import * as exportRoute from '../../functions/api/admin/export.js';
+import * as importRoute from '../../functions/api/admin/import.js';
 
 const ORIGIN = 'https://portal.test';
 const ROUTES = [
@@ -20,6 +21,7 @@ const ROUTES = [
   [/^\/api\/admin\/session$/, session],
   [/^\/api\/admin\/health$/, health],
   [/^\/api\/admin\/export$/, exportRoute],
+  [/^\/api\/admin\/import$/, importRoute],
 ];
 
 /** D1-Schnittstelle über echtem SQLite: fehlerhaftes SQL schlägt hier genauso fehl wie in Produktion. */

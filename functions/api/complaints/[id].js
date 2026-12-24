@@ -36,7 +36,7 @@ async function loadComplaint(env, id) {
   attachPhotos([complaint], photoRows);
   const { results: events } = await env.DB.prepare(
     `SELECT id, event_type, payload, created_at
-     FROM complaint_events WHERE complaint_id = ? ORDER BY created_at DESC LIMIT 100`,
+     FROM complaint_events WHERE complaint_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 100`,
   ).bind(id).all();
   complaint.events = events.map((event) => ({
     id: event.id,

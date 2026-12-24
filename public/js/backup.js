@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { createThumbnail } from './photos.js';
 import { $, confirmDialog, formatBytes, formatDate, plural, say, toast } from './ui.js';
 
 const LARGE_BACKUP = 300 * 1024 ** 2;
@@ -103,14 +104,35 @@ function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-export function setupBackup(getPhotoBytes) {
+/** Schickt jede fehlende Beschwerde einzeln, damit ein Abbruch nur den Rest kostet. */
+async function restoreMissing(payload, missing, onStatus) {
+  const files = new Map(payload.files.map((file) => [file.id, file]));
+  let lostPhotos = 0;
+  for (const [index, complaint] of missing.entries()) {
+    onStatus(`Beschwerde ${index + 1} von ${missing.length} wird zurückgeholt …`);
+    const wanted = payload.manifest.photos.filter((photo) => photo.complaintId === complaint.id);
+    const photos = wanted.filter((photo) => files.has(photo.id));
+    lostPhotos += wanted.length - photos.length;
+    const form = new FormData();
+    form.set('record', JSON.stringify({ complaint, photos, events: payload.manifest.events.filter((event) => event.complaintId === complaint.id) }));
+    for (const photo of photos) {
+      const blob = new Blob([fromBase64(files.get(photo.id).data)], { type: photo.contentType });
+      form.append('photos', blob, 'foto');
+      form.append('thumbnails', await createThumbnail(blob) || new Blob([]), 'vorschau');
+    }
+    await api('/api/admin/import', { method: 'POST', body: form });
+  }
+  return lostPhotos;
+}
+
+export function setupBackup({ getPhotoBytes, refresh, getKnownIds, onError }) {
   const backupDialog = $('#backup-dialog');
   const verifyDialog = $('#verify-dialog');
   let selectedFile = null;
   let busy = false;
 
   // Während verschlüsselt wird, darf Escape den Vorgang nicht unsichtbar machen.
-  backupDialog.addEventListener('cancel', (event) => { if (busy) event.preventDefault(); });
+  for (const dialog of [backupDialog, verifyDialog]) dialog.addEventListener('cancel', (event) => { if (busy) event.preventDefault(); });
 
   $('#create-backup').addEventListener('click', async () => {
     const bytes = getPhotoBytes();
@@ -164,25 +186,78 @@ export function setupBackup(getPhotoBytes) {
     event.target.value = '';
     if (!selectedFile) return;
     $('#verify-form').reset();
+    showResult(null);
     say($('#verify-message'));
     $('#verify-file-name').textContent = `${selectedFile.name}, ${formatBytes(selectedFile.size)}`;
     verifyDialog.showModal();
     $('#verify-password').focus();
   });
 
-  $('#verify-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const button = $('#verify-submit');
+  let opened = null;
+  let missing = [];
+  function showResult(payload) {
+    opened = payload;
+    missing = [];
+    $('#verify-result').hidden = !payload;
+    $('#verify-cell').hidden = Boolean(payload);
+    $('#verify-submit').hidden = Boolean(payload);
+    $('#restore-backup').hidden = true;
+    $('#verify-status').textContent = '';
+    if (!payload) return;
+    const known = getKnownIds();
+    missing = payload.manifest.complaints.filter((complaint) => !known.has(complaint.id));
+    $('#verify-summary').textContent = `Das Backup ist in Ordnung: ${plural(payload.manifest.complaints.length, 'Beschwerde', 'Beschwerden')} und ${plural(payload.files.length, 'Foto', 'Fotos')} vom ${formatDate(payload.manifest.exportedAt)}.`;
+    $('#verify-missing').textContent = missing.length
+      ? `${plural(missing.length, 'Beschwerde davon fehlt', 'Beschwerden davon fehlen')} im Postfach und ${missing.length === 1 ? 'kann' : 'können'} zurückgeholt werden. Alles, was schon im Postfach liegt, bleibt unverändert.`
+      : 'Alle Beschwerden daraus liegen noch im Postfach oder im Papierkorb.';
+    $('#restore-backup').hidden = !missing.length;
+    $('#restore-backup').textContent = missing.length === 1 ? 'Beschwerde zurückholen' : `${missing.length} Beschwerden zurückholen`;
+  }
+  verifyDialog.addEventListener('close', () => { opened = null; missing = []; }); // Entschlüsselte Fotos nicht im Speicher halten.
+
+  async function working(task) {
+    if (busy) return;
+    const controls = [...verifyDialog.querySelectorAll('button, input')];
     say($('#verify-message'));
-    button.disabled = true;
+    busy = true;
+    controls.forEach((control) => { control.disabled = true; });
     try {
-      const { manifest, files } = await decryptBackup(selectedFile, $('#verify-password').value);
-      verifyDialog.close();
-      toast(`Backup ist in Ordnung: ${plural(manifest.complaints.length, 'Beschwerde', 'Beschwerden')}, ${plural(files.length, 'Foto', 'Fotos')}, erstellt am ${formatDate(manifest.exportedAt)}.`);
+      await task();
     } catch (error) {
-      say($('#verify-message'), error.message);
+      if (error.status === 401) {
+        verifyDialog.close();
+        onError(error);
+      } else say($('#verify-message'), error.message);
     } finally {
-      button.disabled = false;
+      busy = false;
+      $('#verify-status').textContent = '';
+      controls.forEach((control) => { control.disabled = false; });
     }
+  }
+
+  $('#verify-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (opened) return;
+    const password = $('#verify-password').value;
+    working(async () => {
+      $('#verify-status').textContent = 'Wird geprüft …';
+      const payload = await decryptBackup(selectedFile, password);
+      await refresh();
+      if ($('#dashboard').hidden) verifyDialog.close(); // Sitzung abgelaufen: erst neu anmelden.
+      else showResult(payload);
+    });
   });
+
+  $('#restore-backup').addEventListener('click', () => working(async () => {
+    const count = missing.length;
+    try {
+      const lost = await restoreMissing(opened, missing, (text) => { $('#verify-status').textContent = text; });
+      verifyDialog.close();
+      toast(`${plural(count, 'Beschwerde', 'Beschwerden')} zurückgeholt.${lost ? ` ${plural(lost, 'Foto war', 'Fotos waren')} nicht im Backup.` : ''}`);
+    } finally {
+      await refresh();
+      if ($('#dashboard').hidden) verifyDialog.close();
+      else if (verifyDialog.open) showResult(opened);
+    }
+  }));
 }

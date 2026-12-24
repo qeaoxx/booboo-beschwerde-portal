@@ -33,7 +33,9 @@ Die Zugangsdaten gehören nie in das Repository. Das Dashboard nutzt eine signie
 
 ## Postfach und Datenhaltung
 
-Beschwerden liegen in D1, Fotos in KV. Gelöscht wird nur von Hand: Was im Papierkorb liegt, bleibt dort, bis es wiederhergestellt oder endgültig gelöscht wird. Der geplante Wartungs-Worker wiederholt lediglich Fotolöschungen, die bereits bestätigt, aber fehlgeschlagen sind.
+Beschwerden liegen in D1, Fotos in KV. Gelöscht wird nur von Hand: Was im Papierkorb liegt, bleibt dort, bis es wiederhergestellt oder endgültig gelöscht wird. Fotolöschungen, die bestätigt, aber fehlgeschlagen sind, holt das Postfach beim Öffnen nach; der optionale Wartungs-Worker tut dasselbe nach Zeitplan.
+
+Ein verschlüsseltes Backup lässt sich im Postfach unter „Sicherung und Speicher“ erstellen und wieder öffnen. Beim Zurückholen werden nur Beschwerden ergänzt, die fehlen; vorhandene bleiben unverändert.
 
 Wer eine Beschwerde einreicht, sieht Stempel und Antwort am Schalter unter „Deine Beschwerden“. Dafür merkt sich der Browser die zufälligen IDs der eigenen Beschwerden; ohne Dashboard-Passwort lässt sich das Postfach nicht auflisten. Auf einem anderen Gerät oder nach dem Löschen der Browserdaten ist diese Übersicht leer, die Beschwerden selbst bleiben im Postfach.
 

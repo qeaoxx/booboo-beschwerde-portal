@@ -16,7 +16,7 @@ export async function onRequestGet({ request, env }) {
        FROM complaint_photos p LEFT JOIN photo_derivatives d ON d.photo_id = p.id ORDER BY p.created_at ASC`,
     ).all(),
     env.DB.prepare(
-      `SELECT id, complaint_id, event_type, payload, created_at FROM complaint_events ORDER BY created_at ASC`,
+      `SELECT id, complaint_id, event_type, payload, created_at FROM complaint_events ORDER BY created_at ASC, rowid ASC`,
     ).all(),
   ]);
   return json({

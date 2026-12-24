@@ -330,6 +330,7 @@ summary { padding: 8px 0; font-weight: 700; }
 .dialog p { overflow-wrap: anywhere; }
 .dialog form > .cell { margin-top: 16px; border: 1.5px solid var(--field-line); border-radius: 8px; background: #fff; }
 .dialog .hint, .dialog .field-error { margin-top: 10px; }
+.verify-result { display: grid; gap: 10px; margin-top: 14px; padding: 14px 18px; border-radius: 8px; background: var(--tile); }
 .dialog-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 24px; }
 
 .viewer { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #35061b; color: #fff; }
