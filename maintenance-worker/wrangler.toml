@@ -1,6 +1,6 @@
 name = "booboo-maintenance"
 main = "src/index.js"
-compatibility_date = "2026-09-26"
+compatibility_date = "2026-07-28"
 workers_dev = false
 
 [[d1_databases]]
@@ -13,7 +13,7 @@ binding = "PHOTOS"
 id = "f50827b6638d46b58ac2c0e205c23a5e"
 
 [triggers]
-crons = ["*/10 * * * *", "17 3 * * *"]
+crons = ["*/10 * * * *"]
 
 [observability]
 enabled = true

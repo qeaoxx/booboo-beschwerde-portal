@@ -1,4 +1,4 @@
-import { attachPhotos, complaintFromRow, deleteKvKeys } from '../../../lib/complaints.js';
+import { attachPhotos, complaintFromRow, deleteKvKeys, parsePayload } from '../../../lib/complaints.js';
 import { json, logError, requireSameOrigin } from '../../../lib/http.js';
 import { ensureSchema } from '../../../lib/schema.js';
 import { isAdminSession } from '../../../lib/security.js';
@@ -19,7 +19,7 @@ async function loadComplaint(env, id) {
   const row = await env.DB.prepare(
     `SELECT
       c.id, c.title, c.details, c.category, c.mood, c.status, c.priority, c.created_at,
-      s.updated_at, s.heard_at, s.resolved_at, s.deleted_at, s.response_text, s.resolution_text, s.due_at, s.version,
+      s.updated_at, s.heard_at, s.resolved_at, s.deleted_at, s.response_text, s.resolution_text, s.due_at, s.version
      FROM complaints c
      LEFT JOIN complaint_state s ON s.complaint_id = c.id
      WHERE c.id = ?`,
@@ -41,7 +41,7 @@ async function loadComplaint(env, id) {
   complaint.events = events.map((event) => ({
     id: event.id,
     type: event.event_type,
-    payload: event.payload ? JSON.parse(event.payload) : null,
+    payload: parsePayload(event.payload),
     createdAt: event.created_at,
   }));
   return complaint;
@@ -80,15 +80,16 @@ export async function onRequestPatch(context) {
   };
 
   if (!next.title || !next.details) return json({ error: 'Titel und Beschreibung dürfen nicht leer sein.' }, 400);
-  if (!ALLOWED_CATEGORIES.has(next.category)) return json({ error: 'Ungültige Kategorie.' }, 400);
-  if (!ALLOWED_MOODS.has(next.mood)) return json({ error: 'Ungültige Stimmung.' }, 400);
+  // Nur geänderte Felder prüfen: ältere Einträge dürfen Werte tragen, die es heute nicht mehr gibt.
+  if (next.category !== current.category && !ALLOWED_CATEGORIES.has(next.category)) return json({ error: 'Ungültige Kategorie.' }, 400);
+  if (next.mood !== current.mood && !ALLOWED_MOODS.has(next.mood)) return json({ error: 'Ungültige Stimmung.' }, 400);
   if (!ALLOWED_STATUSES.has(next.status)) return json({ error: 'Ungültiger Status.' }, 400);
-  if (next.priority && !ALLOWED_PRIORITIES.has(next.priority)) return json({ error: 'Ungültige Priorität.' }, 400);
+  if (next.priority && next.priority !== current.priority && !ALLOWED_PRIORITIES.has(next.priority)) return json({ error: 'Ungültige Priorität.' }, 400);
   if (body.dueAt !== undefined && next.dueAt === undefined) return json({ error: 'Ungültiges Fälligkeitsdatum.' }, 400);
 
   const now = new Date().toISOString();
   const heardAt = next.status === 'heard' && !current.heardAt ? now : current.heardAt;
-  const resolvedAt = next.status === 'resolved' && !current.resolvedAt ? now : current.resolvedAt;
+  const resolvedAt = next.status === 'resolved' && current.status !== 'resolved' ? now : current.resolvedAt;
   const changedFields = Object.keys(next).filter((key) => next[key] !== current[key]);
   if (!changedFields.length) return json({ complaint: current });
 

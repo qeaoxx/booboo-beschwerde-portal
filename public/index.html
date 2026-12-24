@@ -1,147 +1,262 @@
 <!doctype html>
 <html lang="de">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f8f6f3" />
-    <meta name="description" content="Ein privater, liebevoller Ort für alles, was gesagt werden muss." />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f2a3bb" />
+    <meta name="description" content="Der private Beschwerde-Schalter für absolut berechtigte Gefühle." />
     <meta name="robots" content="noindex,nofollow,noarchive,nosnippet" />
-    <title>Booboo — Ein Ort für deine Gefühle</title>
+    <meta name="apple-mobile-web-app-title" content="Booboo" />
+    <title>Booboo Beschwerde Portal</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="preload" href="/fonts/yeseva-one.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/js/main.js"></script>
   </head>
   <body>
-    <div class="page-grain" aria-hidden="true"></div>
-    <header class="site-header">
-      <a class="brand" href="/" aria-label="Booboo Startseite">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M18 31S5 23.5 5 14.4C5 8.6 12.7 5.3 18 12c5.3-6.7 13-3.4 13 2.4C31 23.5 18 31 18 31Z"/><path d="M12.7 17.8c1.1 1.5 2.4 2.3 4 2.3 2.5 0 4.3-1.6 6.7-4.8"/></svg></span>
-        <span class="brand-word">booboo<span>.</span></span>
-      </a>
-      <nav id="home-nav" class="main-nav" aria-label="Hauptnavigation">
-        <a href="#ablauf">So funktioniert's</a>
-        <a href="#einreichen">Einreichen</a>
-      </nav>
-      <div class="header-actions">
-        <span class="privacy-note"><span class="privacy-dot"></span> Nur für euch zwei</span>
-        <button id="install-app" class="header-button hidden" type="button">Als App speichern</button>
-        <button id="admin-link" class="header-button" type="button">Dashboard <span aria-hidden="true">↗</span></button>
-      </div>
-    </header>
+    <svg class="sprite" aria-hidden="true" width="0" height="0"><defs><clipPath id="heart-clip"><path d="M32 57C13 44 4 33.5 4 20.5 4 11.3 11 4.5 19.7 4.5c5.2 0 9.7 2.5 12.3 6.7 2.6-4.2 7.1-6.7 12.3-6.7C53 4.5 60 11.3 60 20.5 60 33.5 51 44 32 57Z"/></clipPath></defs><symbol id="mood-genervt" viewBox="-1 0 66 60"><path fill="#ee6f93" d="M32 57C13 44 4 33.5 4 20.5 4 11.3 11 4.5 19.7 4.5c5.2 0 9.7 2.5 12.3 6.7 2.6-4.2 7.1-6.7 12.3-6.7C53 4.5 60 11.3 60 20.5 60 33.5 51 44 32 57Z"/><g clip-path="url(#heart-clip)"><path fill="#d94f79" d="M60 14c-1 21-15 32-34 38l6 8 32-22Z"/><path fill="none" stroke="#ffc3d3" stroke-width="3.2" stroke-linecap="round" d="M10.5 20c0-5.5 3.5-9 8-9.5"/></g><path fill="none" stroke="#4b0a26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m17 19 8 3.4M47 19l-8 3.4"/><path fill="none" stroke="#4b0a26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M18.5 26.5h6.5M39 26.5h6.5"/><path fill="none" stroke="#4b0a26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m25.5 38 3.3-2.5 3.2 2.5 3.2-2.5 3.3 2.5"/><g fill="#fff" stroke="#f3a9bd" stroke-width="1.2"><path d="M6 36.5c-3.8-.6-6 1.6-5.4 4 .5 2 2.7 2.6 4.3 1.9.9 1.8 4.1 1.7 4.7-.6.5-2.3-1.2-4.9-3.6-5.3Z"/><path d="M58 36.5c3.8-.6 6 1.6 5.4 4-.5 2-2.7 2.6-4.3 1.9-.9 1.8-4.1 1.7-4.7-.6-.5-2.3 1.2-4.9 3.6-5.3Z"/></g></symbol><symbol id="mood-traurig" viewBox="-1 0 66 60"><path fill="#f7a3ba" d="M32 57C13 44 4 33.5 4 20.5 4 11.3 11 4.5 19.7 4.5c5.2 0 9.7 2.5 12.3 6.7 2.6-4.2 7.1-6.7 12.3-6.7C53 4.5 60 11.3 60 20.5 60 33.5 51 44 32 57Z"/><g clip-path="url(#heart-clip)"><path fill="#ec809f" d="M60 14c-1 21-15 32-34 38l6 8 32-22Z"/><path fill="none" stroke="#ffe0e8" stroke-width="3.2" stroke-linecap="round" d="M10.5 20c0-5.5 3.5-9 8-9.5"/></g><path fill="none" stroke="#4b0a26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m17.5 18.5 6-3M46.5 18.5l-6-3"/><circle cx="23" cy="26" r="5" fill="#4b0a26"/><circle cx="41" cy="26" r="5" fill="#4b0a26"/><circle cx="21.3" cy="24.2" r="1.8" fill="#fff"/><circle cx="39.3" cy="24.2" r="1.8" fill="#fff"/><circle cx="24.8" cy="28.2" r="0.9" fill="#fff"/><circle cx="42.8" cy="28.2" r="0.9" fill="#fff"/><path fill="none" stroke="#4b0a26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M28.5 39.5c1.8-2.6 5.2-2.6 7 0"/><path fill="#fff" d="M47.5 31c2.3 3 3.4 4.9 3.4 6.5a3.4 3.4 0 0 1-6.8 0c0-1.6 1.1-3.5 3.4-6.5Z"/></symbol><symbol id="mood-naja" viewBox="-1 0 66 60"><path fill="#dc8cbc" d="M32 57C13 44 4 33.5 4 20.5 4 11.3 11 4.5 19.7 4.5c5.2 0 9.7 2.5 12.3 6.7 2.6-4.2 7.1-6.7 12.3-6.7C53 4.5 60 11.3 60 20.5 60 33.5 51 44 32 57Z"/><g clip-path="url(#heart-clip)"><path fill="#c56ea3" d="M60 14c-1 21-15 32-34 38l6 8 32-22Z"/><path fill="none" stroke="#f6cfe5" stroke-width="3.2" stroke-linecap="round" d="M10.5 20c0-5.5 3.5-9 8-9.5"/></g><path fill="none" stroke="#4b0a26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M17 17.5c2-1.6 5-2 7.5-1.2M47 15.5c-2-1.6-5-2-7.5-1.2"/><circle cx="23" cy="25.5" r="5.4" fill="#fff"/><circle cx="41" cy="25.5" r="5.4" fill="#fff"/><circle cx="24.4" cy="22.8" r="2.6" fill="#4b0a26"/><circle cx="42.4" cy="22.8" r="2.6" fill="#4b0a26"/><path fill="none" stroke="#4b0a26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M26.5 39.5 38 37.3"/></symbol><symbol id="mood-wuetend" viewBox="-1 0 66 60"><path fill="#cf1440" d="M32 57C13 44 4 33.5 4 20.5 4 11.3 11 4.5 19.7 4.5c5.2 0 9.7 2.5 12.3 6.7 2.6-4.2 7.1-6.7 12.3-6.7C53 4.5 60 11.3 60 20.5 60 33.5 51 44 32 57Z"/><g clip-path="url(#heart-clip)"><path fill="#a50a34" d="M60 14c-1 21-15 32-34 38l6 8 32-22Z"/><path fill="none" stroke="#f5809a" stroke-width="3.2" stroke-linecap="round" d="M10.5 20c0-5.5 3.5-9 8-9.5"/></g><path fill="none" stroke="#38041b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="m15.5 17 10 5.2M48.5 17l-10 5.2"/><circle cx="22.5" cy="26" r="2.9" fill="#38041b"/><circle cx="41.5" cy="26" r="2.9" fill="#38041b"/><path fill="none" stroke="#38041b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M25 40.5c3.5-4.3 10.5-4.3 14 0"/></symbol><symbol id="mood-liebe" viewBox="-1 0 66 60"><path fill="#f0417c" d="M32 57C13 44 4 33.5 4 20.5 4 11.3 11 4.5 19.7 4.5c5.2 0 9.7 2.5 12.3 6.7 2.6-4.2 7.1-6.7 12.3-6.7C53 4.5 60 11.3 60 20.5 60 33.5 51 44 32 57Z"/><g clip-path="url(#heart-clip)"><path fill="#d3215f" d="M60 14c-1 21-15 32-34 38l6 8 32-22Z"/><path fill="none" stroke="#ffb3cb" stroke-width="3.2" stroke-linecap="round" d="M10.5 20c0-5.5 3.5-9 8-9.5"/></g><path fill="none" stroke="#4b0a26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M17.5 25.5c1.6-3.6 7.4-3.6 9 0M37.5 25.5c1.6-3.6 7.4-3.6 9 0"/><path fill="none" stroke="#4b0a26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M25.5 33.5c2.6 5 10.4 5 13 0"/><g fill="#ffb3cb" opacity=".85"><ellipse cx="16.5" cy="32" rx="3.6" ry="2.2"/><ellipse cx="47.5" cy="32" rx="3.6" ry="2.2"/></g></symbol><symbol id="mood-neutral" viewBox="-1 0 66 60"><path fill="#ef7f9f" d="M32 57C13 44 4 33.5 4 20.5 4 11.3 11 4.5 19.7 4.5c5.2 0 9.7 2.5 12.3 6.7 2.6-4.2 7.1-6.7 12.3-6.7C53 4.5 60 11.3 60 20.5 60 33.5 51 44 32 57Z"/><g clip-path="url(#heart-clip)"><path fill="#dd6086" d="M60 14c-1 21-15 32-34 38l6 8 32-22Z"/><path fill="none" stroke="#ffd0dc" stroke-width="3.2" stroke-linecap="round" d="M10.5 20c0-5.5 3.5-9 8-9.5"/></g><circle cx="23.5" cy="25.5" r="2.7" fill="#4b0a26"/><circle cx="40.5" cy="25.5" r="2.7" fill="#4b0a26"/><path fill="none" stroke="#4b0a26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M27 35.5c2.5 2.2 7.5 2.2 10 0"/></symbol></svg>
 
-    <main>
-      <section id="complaint-view" class="screen complaint-screen">
-        <section class="hero wrap" aria-labelledby="hero-title">
-          <div class="hero-copy reveal">
-            <p class="eyebrow"><span class="eyebrow-line"></span> Ein kleiner Raum für große Gefühle</p>
-            <h1 id="hero-title">Deine Gefühle<br />verdienen <em>Gehör.</em></h1>
-            <p class="hero-intro">Für die kleinen Dinge, die sich groß anfühlen. Für das, was du schon dreimal gesagt hast. Und für alles, was einfach raus muss.</p>
-            <div class="hero-actions">
-              <a class="button button-dark" href="#einreichen">Etwas loswerden <span aria-hidden="true">↗</span></a>
-              <a class="text-link" href="#ablauf">Wie es funktioniert <span aria-hidden="true">↓</span></a>
-            </div>
-            <div class="hero-footnote"><span class="avatar-stack" aria-hidden="true"><i>♥</i><i>♥</i></span><span>Mit Liebe gelesen. Versprochen.</span></div>
-          </div>
-          <div class="hero-art reveal" aria-label="Eine liebevoll illustrierte Notiz mit einem Herz" role="img">
-            <div class="art-wash"></div>
-            <div class="art-caption caption-top"><span class="caption-dot"></span> Ein sicherer Platz für deine Gedanken</div>
-            <div class="paper-shadow"></div>
-            <article class="letter-card">
-              <div class="letter-top"><span>AN BOOBOO</span><span class="letter-date">MIT LIEBE · IMMER</span></div>
-              <div class="letter-rule"></div>
-              <div class="letter-note">Manchmal hilft<br />es schon, wenn<br />jemand <em>wirklich</em><br /><em>zuhört.</em></div>
-              <svg class="letter-flower" viewBox="0 0 84 84" aria-hidden="true"><path d="M42 42c-14-5-18-19-10-25 7-5 14 4 10 25Zm0 0c5-14 19-18 25-10 5 7-4 14-25 10Zm0 0c14 5 18 19 10 25-7 5-14-4-10-25Zm0 0c-5 14-19 18-25 10-5-7 4-14 25-10Z"/><circle cx="42" cy="42" r="5"/></svg>
-              <div class="letter-signoff">Dein Herz darf hier laut sein.</div>
-              <div class="wax-seal" aria-hidden="true">b.</div>
-            </article>
-            <div class="art-caption caption-bottom"><span class="tiny-heart">♡</span> Privat. Persönlich. Nur für euch.</div>
-            <span class="art-spark art-spark-one" aria-hidden="true">✳</span><span class="art-spark art-spark-two" aria-hidden="true">✦</span>
-          </div>
-        </section>
-
-        <section id="ablauf" class="promise-strip wrap reveal" aria-label="Unser Versprechen">
-          <div class="promise-label">Einfach, wie es sein sollte</div>
-          <div class="promise-item"><span class="promise-number">01</span><span>Alles darf gesagt werden.</span></div>
-          <div class="promise-item"><span class="promise-number">02</span><span>Nichts geht verloren.</span></div>
-          <div class="promise-item"><span class="promise-number">03</span><span>Am Ende wieder wir.</span></div>
-        </section>
-
-        <section id="einreichen" class="entry-section wrap">
-          <div class="section-intro reveal"><p class="eyebrow"><span class="eyebrow-line"></span> Dein Moment</p><h2>Erzähl es,<br /><em>wie es war.</em></h2><p>Kein Formular-Marathon. Nur ein paar Zeilen, damit ich dich besser verstehen kann.</p></div>
-          <div class="composer-card reveal">
-            <div class="composer-top"><div><span class="step-label">DEINE NACHRICHT</span><h3>Was liegt dir auf dem Herzen?</h3></div><div class="composer-progress" aria-label="Ausfüllfortschritt"><span id="progress-label">0 %</span><div class="progress-track"><span id="progress-value"></span></div></div></div>
-            <form id="complaint-form">
-              <input id="submission-id" name="submissionId" type="hidden" />
-              <fieldset class="mood-field"><legend>Wie fühlt es sich gerade an?</legend><div class="mood-row" aria-label="Gefühlsauswahl">
-                <button class="mood is-selected" type="button" data-mood="😤" aria-label="Genervt" aria-pressed="true"><span>😤</span><small>Genervt</small></button>
-                <button class="mood" type="button" data-mood="🥺" aria-label="Traurig" aria-pressed="false"><span>🥺</span><small>Traurig</small></button>
-                <button class="mood" type="button" data-mood="🙄" aria-label="Unbeeindruckt" aria-pressed="false"><span>🙄</span><small>Na ja …</small></button>
-                <button class="mood" type="button" data-mood="😡" aria-label="Wütend" aria-pressed="false"><span>😡</span><small>Wütend</small></button>
-                <button class="mood" type="button" data-mood="💗" aria-label="Braucht Liebe" aria-pressed="false"><span>💗</span><small>Viel Liebe</small></button>
-              </div></fieldset>
-
-              <div class="form-grid">
-                <label class="field field-title" for="title"><span class="field-label">Worum geht es?</span><input id="title" name="title" maxlength="90" placeholder="Zum Beispiel: Die letzte Pommes …" required /><span class="field-meta"><span>Fass es kurz zusammen</span><span id="title-count">0 / 90</span></span></label>
-                <label class="field" for="category"><span class="field-label">Das passt am besten zu</span><select id="category" name="category"><option>Essen &amp; Trinken</option><option>Zu spät kommen</option><option>Nachrichten &amp; Antworten</option><option>Aufmerksamkeit &amp; Zuneigung</option><option>Date-Night-Vergehen</option><option>Haushalt &amp; Ordnung</option><option>Vergessene Versprechen</option><option>Unnötige Diskussion</option><option>Unangebrachtes Verhalten</option><option>Geschenk- oder Blumenmangel</option><option>Andere sehr ernste Angelegenheit</option></select></label>
-                <label class="field" for="priority"><span class="field-label">Wie dringend ist es? <span class="optional">Optional</span></span><select id="priority" name="priority"><option value="">Keine Angabe</option><option value="low">Entspannt</option><option value="normal">Normal</option><option value="high">Wichtig</option><option value="urgent">Dringend</option></select></label>
-                <label class="field field-details" for="details"><span class="field-label">Erzähl mir mehr</span><textarea id="details" name="details" maxlength="2500" placeholder="Was ist passiert? Was hättest du dir gewünscht? Schreib alles auf, was wichtig ist …" required></textarea><span class="field-meta"><span>Ich lese jedes Wort.</span><span id="details-count">0 / 2.500</span></span></label>
-              </div>
-
-              <div class="upload-block"><div class="upload-heading"><div><span class="field-label">Möchtest du etwas zeigen?</span><span class="upload-subtitle">Fotos hinzufügen <span class="optional">Optional</span></span></div><span class="upload-limit">BIS ZU 5 FOTOS</span></div>
-                <label id="drop-zone" class="drop-zone" for="photos"><input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple /><span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg></span><span class="drop-copy"><strong>Fotos auswählen</strong><span>oder hier ablegen · JPG, PNG, WebP, HEIC</span></span><span class="drop-size">25 MB<br />je Foto</span></label>
-                <div id="photo-previews" class="photo-previews" aria-live="polite"></div>
-                <p id="photo-count" class="upload-footnote">Fotos bleiben privat im geschützten Portal.</p>
-                <div id="upload-progress" class="upload-progress hidden" role="status" aria-live="polite"><div class="progress-track"><span id="upload-progress-bar"></span></div><span id="upload-progress-text">Fotos werden sicher übertragen …</span></div>
-              </div>
-
-              <div class="composer-bottom"><p class="privacy-promise"><span aria-hidden="true">♡</span> Deine Gefühle sind sicher aufgehoben.</p><button id="submit-button" class="button button-accent" type="submit"><span>Beschwerde einreichen</span><span class="button-arrow" aria-hidden="true">↗</span></button></div>
-              <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
-            </form>
-          </div>
-        </section>
-        <section class="closing-note wrap reveal"><span class="closing-ornament" aria-hidden="true">✳</span><p>Eine kleine Erinnerung:</p><h2>Wir sind <em>auf derselben</em><br />Seite.</h2><span class="closing-heart" aria-hidden="true">♥</span></section>
-      </section>
-
-      <section id="success-view" class="screen success-screen hidden" aria-live="polite">
-        <div class="success-orbit orbit-one" aria-hidden="true"></div><div class="success-orbit orbit-two" aria-hidden="true"></div>
-        <div class="success-content"><span class="success-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 54S9 40.6 9 24.4C9 14 22.7 8.2 32 20c9.3-11.8 23-6 23 4.4C55 40.6 32 54 32 54Z"/><path d="m24 31 5.3 5.2L41 24.5"/></svg></span><p class="eyebrow"><span class="eyebrow-line"></span> Sicher angekommen <span class="eyebrow-line"></span></p><h2>Danke, dass du<br /><em>es gesagt hast.</em></h2><p class="success-body">Deine Nachricht ist angekommen und sicher gespeichert. Sie bekommt die Aufmerksamkeit, die sie verdient.</p><div id="success-summary" class="success-summary"></div><div class="success-actions"><button id="new-complaint" class="button button-dark" type="button">Noch etwas teilen <span aria-hidden="true">↗</span></button><button id="success-home" class="text-link" type="button">Zur Startseite</button></div></div>
-      </section>
-
-      <section id="admin-view" class="screen dashboard-screen hidden">
-        <div class="dashboard-wrap">
-          <div id="login-panel" class="login-panel hidden">
-            <div class="login-art" aria-hidden="true"><span class="login-heart">♡</span><span class="login-spark">✳</span></div>
-            <p class="eyebrow"><span class="eyebrow-line"></span> Privater Bereich</p><h1>Ein offenes Ohr<br /><em>fängt hier an.</em></h1><p class="login-intro">Melde dich an, um die eingegangenen Nachrichten in Ruhe zu lesen.</p>
-            <form id="login-form" class="login-form"><label class="field" for="password"><span class="field-label">Dashboard-Passwort</span><input id="password" type="password" autocomplete="current-password" placeholder="Dein Passwort" required /></label><button class="button button-dark" type="submit">Zum Dashboard <span aria-hidden="true">↗</span></button><p id="login-message" class="form-message" role="status" aria-live="polite"></p></form>
-            <button id="login-back" class="text-link" type="button"><span aria-hidden="true">←</span> Zurück zum Portal</button>
-          </div>
-
-          <div id="dashboard" class="dashboard-content hidden">
-            <div class="dashboard-heading"><div><p class="eyebrow"><span class="eyebrow-line"></span> Euer privater Raum</p><h1>Mit offenem <em>Herzen.</em></h1><p class="dashboard-subtitle">Jede Nachricht verdient Zeit, Verständnis und eine liebevolle Antwort.</p></div><div class="dashboard-heading-actions"><button id="refresh-dashboard" class="icon-button" type="button" aria-label="Aktualisieren" title="Aktualisieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.8-3L3 11m0-6v6h6M4 13a8 8 0 0 0 14.8 3L21 13m0 6v-6h-6"/></svg></button><button id="dashboard-home" class="button button-light" type="button">Portal ansehen <span aria-hidden="true">↗</span></button></div></div>
-            <div id="stats" class="stats-grid" aria-label="Beschwerden im Überblick"></div>
-            <section class="storage-panel" aria-labelledby="storage-title">
-              <div class="storage-heading"><div><span class="step-label">SICHER AUFBEWAHRT</span><h2 id="storage-title">Speicher &amp; Datensicherung</h2><p>Ein Blick auf eure Fotos und die Unversehrtheit des Postfachs.</p></div><span id="health-badge" class="health-badge">Noch nicht geprüft</span></div>
-              <div id="health-content" class="health-content" aria-live="polite"><span class="health-placeholder">Der Speicherstatus wird geladen …</span></div>
-              <div class="storage-actions"><button id="deep-health" class="button button-light" type="button">Speicher prüfen</button><button id="repair-orphans" class="button button-light hidden" type="button">Nicht zugeordnete Dateien bereinigen</button><button id="create-backup" class="button button-light" type="button">Verschlüsseltes Backup erstellen</button><button id="verify-backup" class="text-link" type="button">Backup-Datei prüfen <span aria-hidden="true">↗</span></button><input id="backup-file" class="visually-hidden" type="file" accept=".booboo,application/octet-stream" /></div>
-            </section>
-            <section class="inbox-panel" aria-labelledby="inbox-title"><div class="inbox-heading"><div><span class="step-label">DAS POSTFACH</span><h2 id="inbox-title">Nachrichten <span id="inbox-total" class="inbox-total"></span></h2></div><label class="search-box" for="complaint-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="complaint-search" type="search" placeholder="Suchen …" autocomplete="off" /></label></div>
-              <div class="filter-row" role="tablist" aria-label="Nach Status filtern"><button class="filter-tab is-active" type="button" data-filter="all" aria-pressed="true">Alle <span data-count="all">0</span></button><button class="filter-tab" type="button" data-filter="new" aria-pressed="false">Neu <span data-count="new">0</span></button><button class="filter-tab" type="button" data-filter="heard" aria-pressed="false">Gehört <span data-count="heard">0</span></button><button class="filter-tab" type="button" data-filter="resolved" aria-pressed="false">Erledigt <span data-count="resolved">0</span></button><button class="filter-tab" type="button" data-filter="trash" aria-pressed="false">Papierkorb <span data-count="trash">0</span></button><label class="sort-control" for="sort-order"><span>Sortieren</span><select id="sort-order"><option value="newest">Neueste zuerst</option><option value="oldest">Älteste zuerst</option><option value="priority">Dringlichkeit</option></select></label></div>
-              <div class="filter-tools"><label for="category-filter">Kategorie<select id="category-filter"><option value="">Alle Kategorien</option></select></label><label for="priority-filter">Priorität<select id="priority-filter"><option value="">Alle Prioritäten</option><option value="urgent">Dringend</option><option value="high">Wichtig</option><option value="normal">Normal</option><option value="low">Entspannt</option><option value="none">Ohne Angabe</option></select></label></div>
-              <div id="dashboard-message" class="dashboard-message" role="status" aria-live="polite"></div><div id="complaint-list" class="complaint-list"></div>
-            </section>
-            <div class="dashboard-bottom"><span><span class="privacy-dot"></span> Privat und nur für euch zwei</span><form class="logout-form" action="/logout" method="post"><button class="logout-button" type="submit">Portal schließen <span aria-hidden="true">↗</span></button></form></div>
-          </div>
+    <main id="complaint-view">
+      <section class="front">
+        <nav class="topbar" aria-label="Bereiche">
+          <a id="mine-link" class="top-link" href="#meine" hidden>Deine Beschwerden <span id="mine-badge" class="badge" hidden></span></a>
+          <a id="admin-link" class="top-link" href="#admin">Zum Postfach</a>
+        </nav>
+        <div class="sign">
+          <h1><span>Booboo</span> Beschwerde Portal</h1>
+          <p>Immer geöffnet. Jede Beschwerde wird gelesen, gestempelt und sehr ernst genommen.</p>
         </div>
+        <svg class="scene" viewBox="0 0 1440 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs><linearGradient id="s-in" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4b0a26"/><stop offset="1" stop-color="#8a1f4b"/></linearGradient><radialGradient id="s-glow"><stop stop-color="#ffd9c9" stop-opacity=".55"/><stop offset="1" stop-color="#ff9db5" stop-opacity="0"/></radialGradient><linearGradient id="s-brass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7d58e"/><stop offset="1" stop-color="#c98b2d"/></linearGradient><clipPath id="s-hole"><path d="M450 96h540v286H450z"/></clipPath></defs><g fill="none"><rect x="-150" y="24" width="190" height="330" rx="3" stroke="#f8c3d1" stroke-width="5"/><rect x="-146" y="28" width="190" height="330" rx="3" stroke="#d97f9b" stroke-width="2" opacity=".55"/><rect x="-132" y="42" width="154" height="294" rx="2" stroke="#f8c3d1" stroke-width="2.5"/></g><g fill="none"><rect x="70" y="24" width="250" height="330" rx="3" stroke="#f8c3d1" stroke-width="5"/><rect x="74" y="28" width="250" height="330" rx="3" stroke="#d97f9b" stroke-width="2" opacity=".55"/><rect x="88" y="42" width="214" height="294" rx="2" stroke="#f8c3d1" stroke-width="2.5"/></g><g fill="none"><rect x="1120" y="24" width="250" height="330" rx="3" stroke="#f8c3d1" stroke-width="5"/><rect x="1124" y="28" width="250" height="330" rx="3" stroke="#d97f9b" stroke-width="2" opacity=".55"/><rect x="1138" y="42" width="214" height="294" rx="2" stroke="#f8c3d1" stroke-width="2.5"/></g><g fill="none"><rect x="1400" y="24" width="190" height="330" rx="3" stroke="#f8c3d1" stroke-width="5"/><rect x="1404" y="28" width="190" height="330" rx="3" stroke="#d97f9b" stroke-width="2" opacity=".55"/><rect x="1418" y="42" width="154" height="294" rx="2" stroke="#f8c3d1" stroke-width="2.5"/></g><path fill="#e788a4" d="M-200 392h1840v108H-200z"/><path fill="#fbd3dd" d="M-200 384h1840v12H-200z"/><path fill="#cf6b8a" d="M-200 396h1840v4H-200z" opacity=".6"/><rect x="-180" y="418" width="98" height="70" rx="2" fill="none" stroke="#f3a9bd" stroke-width="3"/><rect x="-60" y="418" width="98" height="70" rx="2" fill="none" stroke="#f3a9bd" stroke-width="3"/><rect x="60" y="418" width="98" height="70" rx="2" fill="none" stroke="#f3a9bd" stroke-width="3"/><rect x="180" y="418" width="98" height="70" rx="2" fill="none" stroke="#f3a9bd" stroke-width="3"/><rect x="1140" y="418" width="98" height="70" rx="2" fill="none" stroke="#f3a9bd" stroke-width="3"/><rect x="1260" y="418" width="98" height="70" rx="2" fill="none" stroke="#f3a9bd" stroke-width="3"/><rect x="1380" y="418" width="98" height="70" rx="2" fill="none" stroke="#f3a9bd" stroke-width="3"/><rect x="1500" y="418" width="98" height="70" rx="2" fill="none" stroke="#f3a9bd" stroke-width="3"/><rect x="1620" y="418" width="98" height="70" rx="2" fill="none" stroke="#f3a9bd" stroke-width="3"/><ellipse cx="376" cy="206" rx="70" ry="86" fill="url(#s-glow)"/><path d="M376 262v-36" stroke="#d9a441" stroke-width="6" stroke-linecap="round"/><circle cx="376" cy="264" r="8" fill="url(#s-brass)"/><path fill="#fff5f0" d="M361 226c-5-26 4-44 15-54 11 10 20 28 15 54Z"/><path fill="#f9ccd2" d="M380 226c8-18 7-34-4-54 11 10 20 28 15 54Z"/><ellipse cx="1064" cy="206" rx="70" ry="86" fill="url(#s-glow)"/><path d="M1064 262v-36" stroke="#d9a441" stroke-width="6" stroke-linecap="round"/><circle cx="1064" cy="264" r="8" fill="url(#s-brass)"/><path fill="#fff5f0" d="M1049 226c-5-26 4-44 15-54 11 10 20 28 15 54Z"/><path fill="#f9ccd2" d="M1068 226c8-18 7-34-4-54 11 10 20 28 15 54Z"/><g><path fill="#c25d7e" d="M143 92h118v166H143z" opacity=".45"/><path fill="url(#s-brass)" d="M136 84h118v166H136z"/><path fill="#fff6f8" d="M143 91h104v152H143z"/><use href="#mood-liebe" x="162" y="112" width="66" height="60"/><path stroke="#e9a3b7" stroke-width="4" stroke-linecap="round" d="M165 194h60M172 208h46M180 222h30"/></g><g><circle cx="1240" cy="150" r="62" fill="#c25d7e" opacity=".4"/><circle cx="1234" cy="142" r="62" fill="url(#s-brass)"/><circle cx="1234" cy="142" r="53" fill="#fff6f8"/><path stroke="#7b2446" stroke-width="4" stroke-linecap="round" d="M1234 97v9" transform="rotate(0 1234 142)"/><path stroke="#7b2446" stroke-width="2" stroke-linecap="round" d="M1234 95v5" transform="rotate(30 1234 142)"/><path stroke="#7b2446" stroke-width="2" stroke-linecap="round" d="M1234 95v5" transform="rotate(60 1234 142)"/><path stroke="#7b2446" stroke-width="4" stroke-linecap="round" d="M1234 97v9" transform="rotate(90 1234 142)"/><path stroke="#7b2446" stroke-width="2" stroke-linecap="round" d="M1234 95v5" transform="rotate(120 1234 142)"/><path stroke="#7b2446" stroke-width="2" stroke-linecap="round" d="M1234 95v5" transform="rotate(150 1234 142)"/><path stroke="#7b2446" stroke-width="4" stroke-linecap="round" d="M1234 97v9" transform="rotate(180 1234 142)"/><path stroke="#7b2446" stroke-width="2" stroke-linecap="round" d="M1234 95v5" transform="rotate(210 1234 142)"/><path stroke="#7b2446" stroke-width="2" stroke-linecap="round" d="M1234 95v5" transform="rotate(240 1234 142)"/><path stroke="#7b2446" stroke-width="4" stroke-linecap="round" d="M1234 97v9" transform="rotate(270 1234 142)"/><path stroke="#7b2446" stroke-width="2" stroke-linecap="round" d="M1234 95v5" transform="rotate(300 1234 142)"/><path stroke="#7b2446" stroke-width="2" stroke-linecap="round" d="M1234 95v5" transform="rotate(330 1234 142)"/><path stroke="#4b0a26" stroke-width="5" stroke-linecap="round" d="M1234 142l-16-18M1234 142l26-14"/><path fill="#cf1440" d="M1234 151c-6-4-9-7.5-9-11.5 0-3 2.2-5 4.8-5 1.7 0 3.3.8 4.2 2.2.9-1.4 2.5-2.2 4.2-2.2 2.6 0 4.8 2 4.8 5 0 4-3 7.5-9 11.5Z"/></g><path fill="#c25d7e" opacity=".45" d="M430 84h596v312H430z"/><path fill="#fbd3dd" d="M420 76h600v320H420z"/><path fill="#f4b3c5" d="M436 88h568v300H436z"/><path fill="url(#s-in)" d="M450 96h540v286H450z"/><g clip-path="url(#s-hole)"><path fill="#35061b" opacity=".35" d="M450 122h540v86H450z"/><g><path fill="#f0668f" d="M458 134h25v74h-25z"/><path fill="#4b0a26" opacity=".16" d="M478 134h5v74h-5z"/><path fill="#fff6f8" opacity=".9" d="M462 144h17v16h-17z"/><circle cx="470.5" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#cf1440" d="M484.5 134h18v74h-18z"/><path fill="#4b0a26" opacity=".16" d="M497.5 134h5v74h-5z"/><path fill="#fff6f8" opacity=".9" d="M488.5 144h10v16h-10z"/><circle cx="493.5" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#cfe0c3" d="M504.0 150h15v58h-15z"/><path fill="#4b0a26" opacity=".16" d="M514.0 150h5v58h-5z"/><path fill="#fff6f8" opacity=".9" d="M508.0 160h7v16h-7z"/><circle cx="511.5" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#f3c6d2" d="M534.5 150h18v58h-18z"/><path fill="#4b0a26" opacity=".16" d="M547.5 150h5v58h-5z"/><path fill="#fff6f8" opacity=".9" d="M538.5 160h10v16h-10z"/><circle cx="543.5" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#f0668f" d="M554.0 150h18v58h-18z"/><path fill="#4b0a26" opacity=".16" d="M567.0 150h5v58h-5z"/><path fill="#fff6f8" opacity=".9" d="M558.0 160h10v16h-10z"/><circle cx="563.0" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#fbe3e9" d="M573.5 144h18v64h-18z"/><path fill="#4b0a26" opacity=".16" d="M586.5 144h5v64h-5z"/><path fill="#fff6f8" opacity=".9" d="M577.5 154h10v16h-10z"/><circle cx="582.5" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#cfe0c3" d="M593.0 138h25v70h-25z"/><path fill="#4b0a26" opacity=".16" d="M613.0 138h5v70h-5z"/><path fill="#fff6f8" opacity=".9" d="M597.0 148h17v16h-17z"/><circle cx="605.5" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#a8325f" d="M619.5 138h15v70h-15z"/><path fill="#4b0a26" opacity=".16" d="M629.5 138h5v70h-5z"/><path fill="#fff6f8" opacity=".9" d="M623.5 148h7v16h-7z"/><circle cx="627.0" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#f3c6d2" d="M636.0 150h15v58h-15z"/><path fill="#4b0a26" opacity=".16" d="M646.0 150h5v58h-5z"/><path fill="#fff6f8" opacity=".9" d="M640.0 160h7v16h-7z"/><circle cx="643.5" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g transform="rotate(8 677.5 208)"><path fill="#f7a3ba" d="M652.5 150h25v58h-25z"/><path fill="#4b0a26" opacity=".16" d="M672.5 150h5v58h-5z"/><path fill="#fff6f8" opacity=".9" d="M656.5 160h17v16h-17z"/><circle cx="665.0" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#f0668f" d="M687.0 150h18v58h-18z"/><path fill="#4b0a26" opacity=".16" d="M700.0 150h5v58h-5z"/><path fill="#fff6f8" opacity=".9" d="M691.0 160h10v16h-10z"/><circle cx="696.0" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#e9719a" d="M706.5 150h25v58h-25z"/><path fill="#4b0a26" opacity=".16" d="M726.5 150h5v58h-5z"/><path fill="#fff6f8" opacity=".9" d="M710.5 160h17v16h-17z"/><circle cx="719.0" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#a8325f" d="M747.0 138h15v70h-15z"/><path fill="#4b0a26" opacity=".16" d="M757.0 138h5v70h-5z"/><path fill="#fff6f8" opacity=".9" d="M751.0 148h7v16h-7z"/><circle cx="754.5" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g transform="rotate(8 778.5 208)"><path fill="#e9719a" d="M763.5 144h15v64h-15z"/><path fill="#4b0a26" opacity=".16" d="M773.5 144h5v64h-5z"/><path fill="#fff6f8" opacity=".9" d="M767.5 154h7v16h-7z"/><circle cx="771.0" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#cf1440" d="M788.0 134h25v74h-25z"/><path fill="#4b0a26" opacity=".16" d="M808.0 134h5v74h-5z"/><path fill="#fff6f8" opacity=".9" d="M792.0 144h17v16h-17z"/><circle cx="800.5" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#cfe0c3" d="M814.5 144h18v64h-18z"/><path fill="#4b0a26" opacity=".16" d="M827.5 144h5v64h-5z"/><path fill="#fff6f8" opacity=".9" d="M818.5 154h10v16h-10z"/><circle cx="823.5" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#f7a3ba" d="M834.0 144h25v64h-25z"/><path fill="#4b0a26" opacity=".16" d="M854.0 144h5v64h-5z"/><path fill="#fff6f8" opacity=".9" d="M838.0 154h17v16h-17z"/><circle cx="846.5" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#e9719a" d="M860.5 150h21v58h-21z"/><path fill="#4b0a26" opacity=".16" d="M876.5 150h5v58h-5z"/><path fill="#fff6f8" opacity=".9" d="M864.5 160h13v16h-13z"/><circle cx="871.0" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#cf1440" d="M883.0 150h15v58h-15z"/><path fill="#4b0a26" opacity=".16" d="M893.0 150h5v58h-5z"/><path fill="#fff6f8" opacity=".9" d="M887.0 160h7v16h-7z"/><circle cx="890.5" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#cfe0c3" d="M913.5 138h21v70h-21z"/><path fill="#4b0a26" opacity=".16" d="M929.5 138h5v70h-5z"/><path fill="#fff6f8" opacity=".9" d="M917.5 148h13v16h-13z"/><circle cx="924.0" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#a8325f" d="M936.0 150h18v58h-18z"/><path fill="#4b0a26" opacity=".16" d="M949.0 150h5v58h-5z"/><path fill="#fff6f8" opacity=".9" d="M940.0 160h10v16h-10z"/><circle cx="945.0" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#cfe0c3" d="M955.5 144h25v64h-25z"/><path fill="#4b0a26" opacity=".16" d="M975.5 144h5v64h-5z"/><path fill="#fff6f8" opacity=".9" d="M959.5 154h17v16h-17z"/><circle cx="968.0" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#e9719a" d="M982.0 144h18v64h-18z"/><path fill="#4b0a26" opacity=".16" d="M995.0 144h5v64h-5z"/><path fill="#fff6f8" opacity=".9" d="M986.0 154h10v16h-10z"/><circle cx="991.0" cy="196" r="2.6" fill="#4b0a26" opacity=".45"/></g><path fill="#e9719a" d="M450 208h540v9H450z"/><path fill="#35061b" opacity=".45" d="M450 217h540v7H450z"/><path fill="#35061b" opacity=".35" d="M450 214h540v86H450z"/><g><path fill="#f0668f" d="M458 226h18v74h-18z"/><path fill="#4b0a26" opacity=".16" d="M471 226h5v74h-5z"/><path fill="#fff6f8" opacity=".9" d="M462 236h10v16h-10z"/><circle cx="467.0" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#f7a3ba" d="M477.5 242h15v58h-15z"/><path fill="#4b0a26" opacity=".16" d="M487.5 242h5v58h-5z"/><path fill="#fff6f8" opacity=".9" d="M481.5 252h7v16h-7z"/><circle cx="485.0" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#cfe0c3" d="M494.0 230h25v70h-25z"/><path fill="#4b0a26" opacity=".16" d="M514.0 230h5v70h-5z"/><path fill="#fff6f8" opacity=".9" d="M498.0 240h17v16h-17z"/><circle cx="506.5" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#f3c6d2" d="M520.5 236h21v64h-21z"/><path fill="#4b0a26" opacity=".16" d="M536.5 236h5v64h-5z"/><path fill="#fff6f8" opacity=".9" d="M524.5 246h13v16h-13z"/><circle cx="531.0" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#e9719a" d="M543.0 230h15v70h-15z"/><path fill="#4b0a26" opacity=".16" d="M553.0 230h5v70h-5z"/><path fill="#fff6f8" opacity=".9" d="M547.0 240h7v16h-7z"/><circle cx="550.5" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#fbe3e9" d="M559.5 242h15v58h-15z"/><path fill="#4b0a26" opacity=".16" d="M569.5 242h5v58h-5z"/><path fill="#fff6f8" opacity=".9" d="M563.5 252h7v16h-7z"/><circle cx="567.0" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#fbe3e9" d="M576.0 236h15v64h-15z"/><path fill="#4b0a26" opacity=".16" d="M586.0 236h5v64h-5z"/><path fill="#fff6f8" opacity=".9" d="M580.0 246h7v16h-7z"/><circle cx="583.5" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#a8325f" d="M592.5 242h18v58h-18z"/><path fill="#4b0a26" opacity=".16" d="M605.5 242h5v58h-5z"/><path fill="#fff6f8" opacity=".9" d="M596.5 252h10v16h-10z"/><circle cx="601.5" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#f7a3ba" d="M612.0 236h21v64h-21z"/><path fill="#4b0a26" opacity=".16" d="M628.0 236h5v64h-5z"/><path fill="#fff6f8" opacity=".9" d="M616.0 246h13v16h-13z"/><circle cx="622.5" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#f7a3ba" d="M648.5 230h21v70h-21z"/><path fill="#4b0a26" opacity=".16" d="M664.5 230h5v70h-5z"/><path fill="#fff6f8" opacity=".9" d="M652.5 240h13v16h-13z"/><circle cx="659.0" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#fbe3e9" d="M804 242h25v58h-25z"/><path fill="#4b0a26" opacity=".16" d="M824 242h5v58h-5z"/><path fill="#fff6f8" opacity=".9" d="M808 252h17v16h-17z"/><circle cx="816.5" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#a8325f" d="M830.5 226h15v74h-15z"/><path fill="#4b0a26" opacity=".16" d="M840.5 226h5v74h-5z"/><path fill="#fff6f8" opacity=".9" d="M834.5 236h7v16h-7z"/><circle cx="838.0" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#a8325f" d="M861.0 230h18v70h-18z"/><path fill="#4b0a26" opacity=".16" d="M874.0 230h5v70h-5z"/><path fill="#fff6f8" opacity=".9" d="M865.0 240h10v16h-10z"/><circle cx="870.0" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#f7a3ba" d="M880.5 226h15v74h-15z"/><path fill="#4b0a26" opacity=".16" d="M890.5 226h5v74h-5z"/><path fill="#fff6f8" opacity=".9" d="M884.5 236h7v16h-7z"/><circle cx="888.0" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#f7a3ba" d="M897.0 226h25v74h-25z"/><path fill="#4b0a26" opacity=".16" d="M917.0 226h5v74h-5z"/><path fill="#fff6f8" opacity=".9" d="M901.0 236h17v16h-17z"/><circle cx="909.5" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#cfe0c3" d="M923.5 230h15v70h-15z"/><path fill="#4b0a26" opacity=".16" d="M933.5 230h5v70h-5z"/><path fill="#fff6f8" opacity=".9" d="M927.5 240h7v16h-7z"/><circle cx="931.0" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#f0668f" d="M940.0 226h25v74h-25z"/><path fill="#4b0a26" opacity=".16" d="M960.0 226h5v74h-5z"/><path fill="#fff6f8" opacity=".9" d="M944.0 236h17v16h-17z"/><circle cx="952.5" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g><path fill="#f3c6d2" d="M966.5 230h15v70h-15z"/><path fill="#4b0a26" opacity=".16" d="M976.5 230h5v70h-5z"/><path fill="#fff6f8" opacity=".9" d="M970.5 240h7v16h-7z"/><circle cx="974.0" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><g transform="rotate(8 998.0 300)"><path fill="#f0668f" d="M983.0 226h15v74h-15z"/><path fill="#4b0a26" opacity=".16" d="M993.0 226h5v74h-5z"/><path fill="#fff6f8" opacity=".9" d="M987.0 236h7v16h-7z"/><circle cx="990.5" cy="288" r="2.6" fill="#4b0a26" opacity=".45"/></g><path fill="#e9719a" d="M450 300h540v9H450z"/><path fill="#35061b" opacity=".45" d="M450 309h540v7H450z"/><circle cx="720" cy="190" r="190" fill="url(#s-glow)"/><g class="clerk" transform="translate(0 38)"><use id="clerk-face" href="#mood-neutral" x="612" y="198" width="216" height="196"/><g><path fill="#4b0a26" d="M664 208c4-34 30-50 58-49 29 1 52 17 55 49-36-12-78-12-113 0Z"/><path fill="#6d1739" d="M664 208c3-22 14-36 30-43-8 12-11 25-11 38-7 1-13 3-19 5Z"/><path fill="#cf1440" d="M663 209c36-13 79-13 115 0l1 13c-37-13-80-13-117 0Z"/><path fill="#35061b" d="M676 219c28-9 62-9 90 0 5 4 4 9-3 9-28-7-56-7-84 0-7 0-8-5-3-9Z"/><circle cx="720" cy="187" r="11" fill="url(#s-brass)"/><path fill="#cf1440" d="M720 193.5c-4-2.7-6-5-6-7.7 0-2 1.5-3.3 3.2-3.3 1.1 0 2.2.5 2.8 1.5.6-1 1.7-1.5 2.8-1.5 1.7 0 3.2 1.3 3.2 3.3 0 2.7-2 5-6 7.7Z"/></g></g></g><path fill="#35061b" opacity=".3" d="M450 96h540v52H450z"/><path fill="#cf1440" d="M434.0 22h52.0L461.5 112H404.0Z"/><path fill="#a50a34" d="M404.0 112h57.5v10a28.7 24 0 0 1-57.5 0Z"/><path fill="#fff3f6" d="M486.0 22h52.0L518.9 112H461.5Z"/><path fill="#f6c5d2" d="M461.5 112h57.5v10a28.7 24 0 0 1-57.5 0Z"/><path fill="#cf1440" d="M538.0 22h52.0L576.4 112H518.9Z"/><path fill="#a50a34" d="M518.9 112h57.5v10a28.7 24 0 0 1-57.5 0Z"/><path fill="#fff3f6" d="M590.0 22h52.0L633.8 112H576.4Z"/><path fill="#f6c5d2" d="M576.4 112h57.5v10a28.7 24 0 0 1-57.5 0Z"/><path fill="#cf1440" d="M642.0 22h52.0L691.3 112H633.8Z"/><path fill="#a50a34" d="M633.8 112h57.5v10a28.7 24 0 0 1-57.5 0Z"/><path fill="#fff3f6" d="M694.0 22h52.0L748.7 112H691.3Z"/><path fill="#f6c5d2" d="M691.3 112h57.5v10a28.7 24 0 0 1-57.5 0Z"/><path fill="#cf1440" d="M746.0 22h52.0L806.2 112H748.7Z"/><path fill="#a50a34" d="M748.7 112h57.5v10a28.7 24 0 0 1-57.5 0Z"/><path fill="#fff3f6" d="M798.0 22h52.0L863.6 112H806.2Z"/><path fill="#f6c5d2" d="M806.2 112h57.5v10a28.7 24 0 0 1-57.5 0Z"/><path fill="#cf1440" d="M850.0 22h52.0L921.1 112H863.6Z"/><path fill="#a50a34" d="M863.6 112h57.5v10a28.7 24 0 0 1-57.5 0Z"/><path fill="#fff3f6" d="M902.0 22h52.0L978.5 112H921.1Z"/><path fill="#f6c5d2" d="M921.1 112h57.5v10a28.7 24 0 0 1-57.5 0Z"/><path fill="#cf1440" d="M954.0 22h52.0L1036.0 112H978.5Z"/><path fill="#a50a34" d="M978.5 112h57.5v10a28.7 24 0 0 1-57.5 0Z"/><path fill="#fff" opacity=".16" d="M434 22H1006l4 14H430Z"/><path fill="#fbd3dd" d="M426 13H1014v11H426z"/><path fill="#c25d7e" opacity=".5" d="M426 24H1014v3H426z"/><path fill="#d9688a" d="M372 404h696v96H372z"/><rect x="392" y="424" width="146" height="90" rx="3" fill="#e27c9a" stroke="#f3a9bd" stroke-width="3"/><path fill="#cf6b8a" d="M465 486c-17-12-25-20.5-25-32 0-8 6-13.5 13-13.5 5 0 9.5 2.3 12 6.3 2.5-4 7-6.3 12-6.3 7 0 13 5.5 13 13.5 0 11.5-8 20-25 32Z"/><rect x="562" y="424" width="146" height="90" rx="3" fill="#e27c9a" stroke="#f3a9bd" stroke-width="3"/><path fill="#cf6b8a" d="M635 486c-17-12-25-20.5-25-32 0-8 6-13.5 13-13.5 5 0 9.5 2.3 12 6.3 2.5-4 7-6.3 12-6.3 7 0 13 5.5 13 13.5 0 11.5-8 20-25 32Z"/><rect x="732" y="424" width="146" height="90" rx="3" fill="#e27c9a" stroke="#f3a9bd" stroke-width="3"/><path fill="#cf6b8a" d="M805 486c-17-12-25-20.5-25-32 0-8 6-13.5 13-13.5 5 0 9.5 2.3 12 6.3 2.5-4 7-6.3 12-6.3 7 0 13 5.5 13 13.5 0 11.5-8 20-25 32Z"/><rect x="902" y="424" width="146" height="90" rx="3" fill="#e27c9a" stroke="#f3a9bd" stroke-width="3"/><path fill="#cf6b8a" d="M975 486c-17-12-25-20.5-25-32 0-8 6-13.5 13-13.5 5 0 9.5 2.3 12 6.3 2.5-4 7-6.3 12-6.3 7 0 13 5.5 13 13.5 0 11.5-8 20-25 32Z"/><path fill="#4b0a26" opacity=".22" d="M372 412h696v12H372z"/><path fill="#fff3f6" d="M350 380h740v20H350z"/><path fill="#f6c5d2" d="M350 400h740v12H350z"/><path fill="#fff" d="M350 380h740v5H350z"/><ellipse cx="640" cy="378" rx="21" ry="14" fill="#dd6086"/><ellipse cx="640" cy="374" rx="21" ry="14" fill="#f59ab3"/><path fill="none" stroke="#dd6086" stroke-width="2.4" stroke-linecap="round" d="M634 370v9M644 370v9"/><ellipse cx="802" cy="378" rx="21" ry="14" fill="#dd6086"/><ellipse cx="802" cy="374" rx="21" ry="14" fill="#f59ab3"/><path fill="none" stroke="#dd6086" stroke-width="2.4" stroke-linecap="round" d="M796 370v9M806 370v9"/><g><path fill="#d98aa2" opacity=".5" d="M486 374h128v8H486z"/><path fill="#fbe3e9" d="M480 362h120v19H480z"/><path fill="#f3a9bd" d="M480 377h120v4H480z"/><path fill="#fff" d="M486 346h112v17H486z"/><path fill="#f6c5d2" d="M486 359h112v4H486z"/><path fill="#f9bccb" d="M482 330h116v17H482z"/><path fill="#e88ea8" d="M482 343h116v4H482z"/><path fill="#cf1440" d="M534 330h12v51h-12z"/><path fill="#cf1440" d="M540 330c-9-17-31-20-32-9-1 9 18 11 32 9Zm0 0c9-17 31-20 32-9 1 9-18 11-32 9Z"/><path fill="#a50a34" d="M540 330c-7-8-19-11-21-7-1 4 9 7 21 7Zm0 0c7-8 19-11 21-7 1 4-9 7-21 7Z"/></g><g><ellipse cx="858" cy="381" rx="44" ry="5" fill="#d98aa2" opacity=".55"/><path fill="#7b2446" d="M822 370h66v11h-66z"/><path fill="url(#s-brass)" d="M826 370c0-22 13-34 29-34s29 12 29 34Z"/><path fill="#fff3d6" opacity=".8" d="M835 362c1-10 6-17 13-20-3 6-5 13-5 20Z"/><circle cx="855" cy="332" r="6" fill="url(#s-brass)"/></g><g><ellipse cx="962" cy="381" rx="38" ry="5" fill="#d98aa2" opacity=".55"/><path fill="none" stroke="#5f8a5f" stroke-width="4" stroke-linecap="round" d="M950 330c-4-18-12-30-20-40M955 330c0-20 2-36 4-52M960 330c6-16 14-24 26-32"/><path fill="#7fa878" d="M930 312c-14-2-20-10-20-20 12 0 20 8 20 20ZM980 318c2-13 12-19 24-18-1 12-10 19-24 18Z"/><circle cx="928" cy="280" r="23" fill="#f7a3ba"/><path fill="#ec809f" d="M910.8 277.7a17.9 17.9 0 0 0 34.5 0c-4.6 11.5-29.9 11.5-34.5 0Z"/><circle cx="929.8" cy="275.4" r="9.7" fill="#ffd9e2"/><path fill="none" stroke="#f7a3ba" stroke-width="2" d="M923.4 275.4a6.4 6.4 0 0 1 11.5 0"/><circle cx="990" cy="288" r="21" fill="#fff0f4"/><path fill="#f6c5d2" d="M974.2 285.9a16.4 16.4 0 0 0 31.5 0c-4.2 10.5-27.3 10.5-31.5 0Z"/><circle cx="991.7" cy="283.8" r="8.8" fill="#f7a3ba"/><path fill="none" stroke="#fff0f4" stroke-width="2" d="M985.8 283.8a5.9 5.9 0 0 1 10.5 0"/><circle cx="960" cy="260" r="27" fill="#f0668f"/><path fill="#d94f79" d="M939.8 257.3a21.1 21.1 0 0 0 40.5 0c-5.4 13.5-35.1 13.5-40.5 0Z"/><circle cx="962.2" cy="254.6" r="11.3" fill="#ffb3cb"/><path fill="none" stroke="#f0668f" stroke-width="2" d="M954.6 254.6a7.6 7.6 0 0 1 13.5 0"/><path fill="#fff6f8" d="M934 324h46c4 18 4 40-6 57h-34c-10-17-10-39-6-57Z"/><path fill="#f3c1cf" d="M966 324h14c4 18 4 40-6 57h-14c9-17 9-39 6-57Z"/></g></svg>
       </section>
+
+      <div class="floor">
+        <form id="complaint-form" class="paper form" novalidate>
+          <header class="form-head">
+            <h2>Beschwerde einreichen</h2>
+            <p id="draft-note" class="draft-note" hidden>Entwurf auf diesem Gerät gespeichert. <button id="discard-draft" class="link" type="button">Verwerfen</button></p>
+          </header>
+          <input id="submission-id" name="submissionId" type="hidden" />
+
+          <div class="cells">
+            <fieldset class="cell">
+              <legend class="cell-label">Wie fühlst du dich?</legend>
+              <div class="moods">
+                <label class="mood"><input type="radio" name="mood" value="😤" checked /><svg aria-hidden="true"><use href="#mood-genervt" /></svg><span>Genervt</span></label>
+                <label class="mood"><input type="radio" name="mood" value="🥺" /><svg aria-hidden="true"><use href="#mood-traurig" /></svg><span>Traurig</span></label>
+                <label class="mood"><input type="radio" name="mood" value="🙄" /><svg aria-hidden="true"><use href="#mood-naja" /></svg><span>Na ja …</span></label>
+                <label class="mood"><input type="radio" name="mood" value="😡" /><svg aria-hidden="true"><use href="#mood-wuetend" /></svg><span>Wütend</span></label>
+                <label class="mood"><input type="radio" name="mood" value="💗" /><svg aria-hidden="true"><use href="#mood-liebe" /></svg><span>Will Liebe</span></label>
+              </div>
+            </fieldset>
+
+            <div class="cell">
+              <label class="cell-label" for="title">Worum geht es?</label>
+              <input id="title" name="title" maxlength="90" autocomplete="off" placeholder="Die letzte Pommes wurde gegessen" aria-describedby="title-error" required />
+              <p id="title-error" class="field-error" hidden></p>
+            </div>
+
+            <div class="cell">
+              <label class="cell-label" for="category">Art des Vergehens</label>
+              <select id="category" name="category"><option>Essen &amp; Trinken</option><option>Zu spät kommen</option><option>Nachrichten &amp; Antworten</option><option>Aufmerksamkeit &amp; Zuneigung</option><option>Date-Night-Vergehen</option><option>Haushalt &amp; Ordnung</option><option>Vergessene Versprechen</option><option>Unnötige Diskussion</option><option>Unangebrachtes Verhalten</option><option>Geschenk- oder Blumenmangel</option><option>Andere sehr ernste Angelegenheit</option></select>
+            </div>
+
+            <fieldset class="cell">
+              <legend class="cell-label">Wie dringend ist es?</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="priority" value="" checked /><span>Egal</span></label>
+                <label class="chip"><input type="radio" name="priority" value="low" /><span>Entspannt</span></label>
+                <label class="chip"><input type="radio" name="priority" value="normal" /><span>Normal</span></label>
+                <label class="chip"><input type="radio" name="priority" value="high" /><span>Wichtig</span></label>
+                <label class="chip"><input type="radio" name="priority" value="urgent" /><span>Dringend</span></label>
+              </div>
+            </fieldset>
+
+            <div class="cell">
+              <label class="cell-label" for="details">Was ist passiert?</label>
+              <textarea id="details" name="details" class="ruled" rows="5" maxlength="2500" placeholder="Beschreibe den gesamten Fall. Du darfst gern übertreiben." aria-describedby="details-error details-count" required></textarea>
+              <div class="cell-foot"><p id="details-error" class="field-error" hidden></p><span id="details-count" class="count">0 von 2.500 Zeichen</span></div>
+            </div>
+
+            <div id="drop-zone" class="cell drop-zone">
+              <span class="cell-label">Beweisfotos <span class="optional">wenn du magst</span></span>
+              <ul id="photo-previews" class="previews"></ul>
+              <input id="photos" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple aria-describedby="photo-count" />
+              <label id="photo-add" class="button button-soft" for="photos">Fotos auswählen</label>
+              <p id="photo-count" class="hint">Bis zu 5 Fotos, je höchstens 25 MB. JPG, PNG, WebP oder HEIC.</p>
+              <p id="photo-error" class="field-error" role="alert" hidden></p>
+            </div>
+          </div>
+
+          <p id="form-message" class="notice" role="alert" hidden></p>
+          <div class="form-foot">
+            <button id="submit-button" class="button button-large" type="submit">Beschwerde einreichen</button>
+            <p class="hint">Deine Gefühle sind zu 100&nbsp;% berechtigt.</p>
+            <div id="upload-progress" class="progress" role="progressbar" aria-label="Fotos werden übertragen" aria-valuemin="0" aria-valuemax="100" hidden><span id="upload-progress-bar"></span></div>
+          </div>
+        </form>
+
+        <section id="receipt" class="paper receipt" aria-labelledby="receipt-title" hidden>
+          <div class="stamp-press" aria-hidden="true"><div class="stamp stamp-big"><strong>Eingegangen</strong><span id="receipt-stamp-date"></span></div></div>
+          <h2 id="receipt-title" tabindex="-1">Ist angekommen.</h2>
+          <p>Deine Beschwerde liegt sicher im Postfach und wird ernst genommen.</p>
+          <dl class="receipt-facts">
+            <div><dt>Aktenzeichen</dt><dd id="receipt-number"></dd></div>
+            <div><dt>Betreff</dt><dd id="receipt-subject"></dd></div>
+            <div><dt>Beweisfotos</dt><dd id="receipt-photos"></dd></div>
+          </dl>
+          <p class="hint">Sobald es eine Antwort gibt, steht sie hier unter „Deine Beschwerden“.</p>
+          <button id="new-complaint" class="button" type="button">Noch eine Beschwerde</button>
+        </section>
+
+        <section id="meine" class="mine" aria-labelledby="mine-title" hidden>
+          <h2 id="mine-title">Deine Beschwerden</h2>
+          <ul id="mine-list" class="tickets"></ul>
+          <p class="hint">Hier stehen die Beschwerden, die auf diesem Gerät eingereicht wurden.</p>
+        </section>
+      </div>
     </main>
 
-    <footer id="site-footer" class="site-footer"><div class="footer-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M18 31S5 23.5 5 14.4C5 8.6 12.7 5.3 18 12c5.3-6.7 13-3.4 13 2.4C31 23.5 18 31 18 31Z"/><path d="M12.7 17.8c1.1 1.5 2.4 2.3 4 2.3 2.5 0 4.3-1.6 6.7-4.8"/></svg></span><span>booboo</span></div><span class="footer-message">Ein bisschen näher, auch wenn's gerade knirscht.</span><span class="footer-copyright">MIT LIEBE GEMACHT <span>·</span> FÜR EUCH ZWEI</span></footer>
-    <div id="toast" class="toast" role="status" aria-live="polite"><span id="toast-text"></span><button id="toast-action" class="toast-action hidden" type="button">Rückgängig</button></div>
-    <dialog id="delete-dialog" class="delete-dialog"><form method="dialog"><button class="dialog-close" aria-label="Schließen">×</button></form><span class="dialog-icon" aria-hidden="true">♡</span><p class="step-label">KLEINER HINWEIS</p><h2 id="delete-dialog-title">In den Papierkorb?</h2><p id="delete-dialog-copy">Du kannst die Beschwerde im Papierkorb wiederherstellen. Nach 30 Tagen werden sie und ihre Fotos automatisch gelöscht.</p><div class="dialog-actions"><button id="cancel-delete" class="button button-light" type="button">Doch behalten</button><button id="confirm-delete" class="button button-danger" type="button">In Papierkorb</button></div></dialog>
-    <dialog id="edit-dialog" class="edit-dialog"><button class="dialog-close" data-close-edit type="button" aria-label="Schließen">×</button><p class="eyebrow"><span class="eyebrow-line"></span> MIT OFFENEM OHR</p><h2>Nachricht <em>bearbeiten.</em></h2><form id="edit-form" class="edit-form"><input id="edit-id" type="hidden" /><label class="field" for="edit-title"><span class="field-label">Titel</span><input id="edit-title" maxlength="90" required /></label><div class="edit-grid"><label class="field" for="edit-category"><span class="field-label">Kategorie</span><select id="edit-category" required><option>Essen &amp; Trinken</option><option>Zu spät kommen</option><option>Nachrichten &amp; Antworten</option><option>Aufmerksamkeit &amp; Zuneigung</option><option>Date-Night-Vergehen</option><option>Haushalt &amp; Ordnung</option><option>Vergessene Versprechen</option><option>Unnötige Diskussion</option><option>Unangebrachtes Verhalten</option><option>Geschenk- oder Blumenmangel</option><option>Andere sehr ernste Angelegenheit</option></select></label><label class="field" for="edit-priority"><span class="field-label">Priorität <span class="optional">Optional</span></span><select id="edit-priority"><option value="">Keine Angabe</option><option value="low">Entspannt</option><option value="normal">Normal</option><option value="high">Wichtig</option><option value="urgent">Dringend</option></select></label></div><label class="field" for="edit-details"><span class="field-label">Beschreibung</span><textarea id="edit-details" maxlength="2500" required></textarea></label><label class="field" for="edit-response"><span class="field-label">Deine Antwort <span class="optional">Optional</span></span><textarea id="edit-response" maxlength="2000" placeholder="Was möchtest du ihr sagen?"></textarea></label><label class="field" for="edit-resolution"><span class="field-label">Gemeinsame Lösung <span class="optional">Optional</span></span><textarea id="edit-resolution" maxlength="2000" placeholder="Was habt ihr vereinbart?"></textarea></label><label class="field" for="edit-due"><span class="field-label">Wieder darauf schauen <span class="optional">Optional</span></span><input id="edit-due" type="datetime-local" /></label><p id="edit-message" class="form-message" role="status" aria-live="polite"></p><div class="dialog-actions"><button class="button button-light" data-close-edit type="button">Abbrechen</button><button id="save-edit" class="button button-dark" type="submit">Änderungen speichern</button></div></form></dialog>
-    <dialog id="backup-dialog" class="backup-dialog"><button class="dialog-close" data-close-backup type="button" aria-label="Schließen">×</button><p class="eyebrow"><span class="eyebrow-line"></span> EURE DATEN BLEIBEN EURE</p><h2>Ein privates <em>Backup.</em></h2><p class="backup-copy">Beschwerden und Fotos werden auf deinem Gerät verschlüsselt. Das Passwort wird nicht gespeichert und wir können die Datei nicht für dich öffnen.</p><form id="backup-form" class="backup-form"><label class="field" for="backup-password"><span class="field-label">Eigenes Backup-Passwort</span><input id="backup-password" type="password" minlength="10" autocomplete="new-password" placeholder="Mindestens 10 Zeichen" required /></label><p id="backup-message" class="form-message" role="status" aria-live="polite"></p><div class="dialog-actions"><button class="button button-light" data-close-backup type="button">Abbrechen</button><button id="backup-submit" class="button button-dark" type="submit">Verschlüsseln &amp; sichern</button></div></form></dialog>
-    <dialog id="verify-dialog" class="backup-dialog"><button class="dialog-close" data-close-verify type="button" aria-label="Schließen">×</button><p class="eyebrow"><span class="eyebrow-line"></span> SICHERHEITSCHECK</p><h2>Backup <em>überprüfen.</em></h2><p id="verify-file-name" class="backup-copy"></p><form id="verify-form" class="backup-form"><label class="field" for="verify-password"><span class="field-label">Backup-Passwort</span><input id="verify-password" type="password" autocomplete="current-password" required /></label><p id="verify-message" class="form-message" role="status" aria-live="polite"></p><div class="dialog-actions"><button class="button button-light" data-close-verify type="button">Abbrechen</button><button id="verify-submit" class="button button-dark" type="submit">Integrität prüfen</button></div></form></dialog>
-    <script src="app.js"></script>
+    <main id="admin-view" class="office" hidden>
+      <section id="login-panel" class="office-login" hidden>
+        <form id="login-form" class="paper gate-form">
+          <svg class="gate-heart" aria-hidden="true"><use href="#mood-neutral" /></svg>
+          <h1>Postfach</h1>
+          <p>Hier werden die Beschwerden gelesen und beantwortet. Dafür braucht es das zweite Passwort.</p>
+          <input type="text" name="username" value="postfach" autocomplete="username" hidden />
+          <div class="cell">
+            <label class="cell-label" for="password">Dashboard-Passwort</label>
+            <input id="password" type="password" autocomplete="current-password" aria-describedby="login-message" required />
+          </div>
+          <p id="login-message" class="field-error" role="alert" hidden></p>
+          <button class="button" type="submit">Postfach öffnen</button>
+          <a class="link" href="#">Zurück zum Schalter</a>
+        </form>
+      </section>
+
+      <div id="dashboard" hidden>
+        <header class="office-head">
+          <div>
+            <h1>Postfach</h1>
+            <p id="office-summary"></p>
+          </div>
+          <nav class="office-nav" aria-label="Postfach">
+            <button id="refresh-dashboard" class="button button-soft" type="button">Aktualisieren</button>
+            <a class="button button-soft" href="#">Zum Schalter</a>
+            <button id="admin-logout" class="button button-soft" type="button">Abschließen</button>
+          </nav>
+        </header>
+
+        <p id="dashboard-message" class="notice" role="alert" hidden></p>
+
+        <div id="desk" class="desk">
+          <section class="inbox" aria-label="Beschwerden">
+            <div class="tabs" role="group" aria-label="Nach Status filtern">
+              <button type="button" data-filter="all" aria-pressed="true">Alle <span data-count="all">0</span></button>
+              <button type="button" data-filter="new" aria-pressed="false">Neu <span data-count="new">0</span></button>
+              <button type="button" data-filter="heard" aria-pressed="false">Gehört <span data-count="heard">0</span></button>
+              <button type="button" data-filter="resolved" aria-pressed="false">Erledigt <span data-count="resolved">0</span></button>
+              <button type="button" data-filter="trash" aria-pressed="false">Papierkorb <span data-count="trash">0</span></button>
+            </div>
+            <div class="finder">
+              <label class="visually-hidden" for="complaint-search">Beschwerden durchsuchen</label>
+              <input id="complaint-search" type="search" placeholder="Suchen" autocomplete="off" />
+              <label class="visually-hidden" for="category-filter">Kategorie</label>
+              <select id="category-filter"><option value="">Alle Kategorien</option></select>
+              <label class="visually-hidden" for="priority-filter">Dringlichkeit</label>
+              <select id="priority-filter"><option value="">Jede Dringlichkeit</option><option value="urgent">Dringend</option><option value="high">Wichtig</option><option value="normal">Normal</option><option value="low">Entspannt</option><option value="none">Ohne Angabe</option></select>
+              <label class="visually-hidden" for="sort-order">Sortierung</label>
+              <select id="sort-order"><option value="newest">Neueste zuerst</option><option value="oldest">Älteste zuerst</option><option value="priority">Dringendste zuerst</option><option value="due">Wiedervorlage zuerst</option></select>
+            </div>
+            <ul id="complaint-list" class="files"></ul>
+          </section>
+          <article id="case" class="paper case" aria-live="off"></article>
+        </div>
+
+        <details id="care" class="care">
+          <summary>Sicherung und Speicher <span id="health-badge" class="care-state"></span></summary>
+          <div class="care-body">
+            <dl id="health-content" class="care-facts"></dl>
+            <p id="health-message" class="hint" role="status"></p>
+            <div class="care-actions">
+              <button id="create-backup" class="button" type="button">Backup erstellen</button>
+              <button id="verify-backup" class="button button-soft" type="button">Backup prüfen</button>
+              <button id="deep-health" class="button button-soft" type="button">Speicher prüfen</button>
+              <button id="repair-orphans" class="button button-soft" type="button" hidden>Verwaiste Dateien löschen</button>
+              <input id="backup-file" type="file" accept=".booboo,application/octet-stream" hidden />
+            </div>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>Gemacht mit Liebe und dem festen Vorsatz, es besser zu machen.</p>
+      <div>
+        <button id="install-app" class="link" type="button" hidden>Als App speichern</button>
+        <form id="logout-form" action="/logout" method="post"><button class="link" type="submit">Portal abmelden</button></form>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"><span id="toast-text"></span><button id="toast-action" type="button" hidden></button></div>
+
+    <dialog id="confirm-dialog" class="dialog dialog-small" aria-labelledby="confirm-title">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-foot"><button id="confirm-no" class="button button-soft" type="button">Abbrechen</button><button id="confirm-yes" class="button" type="button"></button></div>
+    </dialog>
+
+    <dialog id="edit-dialog" class="dialog" aria-labelledby="edit-heading">
+      <form id="edit-form" novalidate>
+        <h2 id="edit-heading">Beschwerde bearbeiten</h2>
+        <div class="cells">
+          <div class="cell"><label class="cell-label" for="edit-title">Worum geht es?</label><input id="edit-title" maxlength="90" autocomplete="off" required /></div>
+          <div class="cell"><label class="cell-label" for="edit-category">Art des Vergehens</label><select id="edit-category" required><option>Essen &amp; Trinken</option><option>Zu spät kommen</option><option>Nachrichten &amp; Antworten</option><option>Aufmerksamkeit &amp; Zuneigung</option><option>Date-Night-Vergehen</option><option>Haushalt &amp; Ordnung</option><option>Vergessene Versprechen</option><option>Unnötige Diskussion</option><option>Unangebrachtes Verhalten</option><option>Geschenk- oder Blumenmangel</option><option>Andere sehr ernste Angelegenheit</option></select></div>
+          <div class="cell"><label class="cell-label" for="edit-priority">Dringlichkeit</label><select id="edit-priority"><option value="">Egal</option><option value="low">Entspannt</option><option value="normal">Normal</option><option value="high">Wichtig</option><option value="urgent">Dringend</option></select></div>
+          <div class="cell"><label class="cell-label" for="edit-details">Was ist passiert?</label><textarea id="edit-details" rows="7" maxlength="2500" required></textarea></div>
+        </div>
+        <p id="edit-message" class="field-error" role="alert" hidden></p>
+        <div class="dialog-foot"><button class="button button-soft" data-close type="button">Abbrechen</button><button id="save-edit" class="button" type="submit">Änderungen speichern</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="backup-dialog" class="dialog dialog-small" aria-labelledby="backup-heading">
+      <form id="backup-form" novalidate>
+        <h2 id="backup-heading">Backup erstellen</h2>
+        <p>Alle Beschwerden und Fotos werden auf diesem Gerät verschlüsselt. Ohne das Passwort lässt sich die Datei nie wieder öffnen.</p>
+        <input type="text" name="username" value="backup" autocomplete="username" hidden />
+        <div class="cell"><label class="cell-label" for="backup-password">Neues Backup-Passwort</label><input id="backup-password" type="password" autocomplete="new-password" aria-describedby="backup-hint" required /></div>
+        <p id="backup-hint" class="hint">Mindestens 10 Zeichen.</p>
+        <p id="backup-message" class="field-error" role="alert" hidden></p>
+        <p id="backup-status" class="hint" role="status"></p>
+        <div class="dialog-foot"><button class="button button-soft" data-close type="button">Abbrechen</button><button id="backup-submit" class="button" type="submit">Verschlüsseln und speichern</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="verify-dialog" class="dialog dialog-small" aria-labelledby="verify-heading">
+      <form id="verify-form" novalidate>
+        <h2 id="verify-heading">Backup prüfen</h2>
+        <p id="verify-file-name"></p>
+        <input type="text" name="username" value="backup" autocomplete="username" hidden />
+        <div class="cell"><label class="cell-label" for="verify-password">Backup-Passwort</label><input id="verify-password" type="password" autocomplete="current-password" required /></div>
+        <p id="verify-message" class="field-error" role="alert" hidden></p>
+        <div class="dialog-foot"><button class="button button-soft" data-close type="button">Abbrechen</button><button id="verify-submit" class="button" type="submit">Backup prüfen</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="photo-dialog" class="viewer" aria-label="Beweisfoto">
+      <div id="photo-stage" class="viewer-stage"></div>
+      <div class="viewer-bar">
+        <button id="photo-prev" class="button button-soft" type="button">Zurück</button>
+        <span id="photo-caption"></span>
+        <button id="photo-next" class="button button-soft" type="button">Weiter</button>
+        <a id="photo-download" class="button button-soft" href="#">Speichern</a>
+        <button id="photo-close" class="button" type="button">Schließen</button>
+      </div>
+    </dialog>
+
+    <noscript><p class="notice">Für das Portal muss JavaScript eingeschaltet sein.</p></noscript>
   </body>
 </html>

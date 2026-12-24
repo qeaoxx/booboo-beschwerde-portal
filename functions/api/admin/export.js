@@ -1,3 +1,4 @@
+import { parsePayload } from '../../../lib/complaints.js';
 import { json } from '../../../lib/http.js';
 import { ensureSchema } from '../../../lib/schema.js';
 import { isAdminSession } from '../../../lib/security.js';
@@ -37,7 +38,7 @@ export async function onRequestGet({ request, env }) {
       id: event.id,
       complaintId: event.complaint_id,
       type: event.event_type,
-      payload: event.payload ? JSON.parse(event.payload) : null,
+      payload: parsePayload(event.payload),
       createdAt: event.created_at,
     })),
   });

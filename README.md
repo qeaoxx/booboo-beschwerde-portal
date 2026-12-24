@@ -1,14 +1,16 @@
 # Booboo Beschwerde Portal
 
-Ein privates, deutschsprachiges Beschwerde-Portal mit einer hochwertigen, roséfarbenen Oberfläche. Beschwerden und optionale Fotos sind nur über das geschützte Portal erreichbar.
+Ein privater Beschwerde-Schalter für zwei: vorne wird die Beschwerde eingereicht, hinten im Postfach wird sie gelesen, gestempelt und beantwortet. Beschwerden und Fotos sind nur über das geschützte Portal erreichbar.
 
 ## Lokal starten
 
-1. [Node.js 20+](https://nodejs.org/) installieren.
-2. Wrangler anmelden und in diesem Ordner `npm run dev` ausführen.
-3. Die angezeigte lokale Adresse öffnen.
+1. [Node.js 22.13+](https://nodejs.org/) installieren und `npm install` ausführen.
+2. `.dev.vars` mit `BOOBOO_PORTAL_PASSWORD=…` und `BOOBOO_ADMIN_PASSWORD=…` anlegen (wird nicht eingecheckt).
+3. `npx wrangler d1 migrations apply booboo-beschwerde-portal-db --local`, dann `npm run dev`.
 
-## Privates Dashboard
+`npm run check` prüft Syntax, Migrationen und alle Routen gegen echtes SQL. `compatibility_date` darf nicht neuer sein als die installierte Wrangler-Version, sonst startet die lokale Umgebung nicht.
+
+## Postfach öffnen
 
 Im Portal `#admin` öffnen und das Dashboard-Passwort eingeben. Das Passwort wird serverseitig als Cloudflare-Secrets festgelegt.
 
@@ -31,6 +33,8 @@ Die Zugangsdaten gehören nie in das Repository. Das Dashboard nutzt eine signie
 
 ## Postfach und Datenhaltung
 
-Das Dashboard lädt alle Seiten des Postfachs und bietet Suche, Status- und Kategorie-Filter, Prioritätssortierung, Bearbeiten, Archivieren, Wiederherstellen und endgültiges Löschen. Beschwerden bleiben in D1, Fotos in KV. Im Papierkorb können Beschwerden wiederhergestellt werden; nach 30 Tagen werden sie automatisch und samt Fotos entfernt. Ein geplanter Wartungs-Worker versucht fehlgeschlagene Fotobereinigungen erneut und entfernt abgelaufene Einträge samt Fotos.
+Beschwerden liegen in D1, Fotos in KV. Gelöscht wird nur von Hand: Was im Papierkorb liegt, bleibt dort, bis es wiederhergestellt oder endgültig gelöscht wird. Der geplante Wartungs-Worker wiederholt lediglich Fotolöschungen, die bereits bestätigt, aber fehlgeschlagen sind.
+
+Wer eine Beschwerde einreicht, sieht Stempel und Antwort am Schalter unter „Deine Beschwerden“. Dafür merkt sich der Browser die zufälligen IDs der eigenen Beschwerden; ohne Dashboard-Passwort lässt sich das Postfach nicht auflisten. Auf einem anderen Gerät oder nach dem Löschen der Browserdaten ist diese Übersicht leer, die Beschwerden selbst bleiben im Postfach.
 
 Schemaänderungen sind fortlaufende D1-Migrationen unter `migrations/`. Migrationen werden nicht nachträglich umgeschrieben; die Bereinigungsmigration entfernt nur nicht mehr benötigte Zustelltabellen, nicht Beschwerden oder Fotos.

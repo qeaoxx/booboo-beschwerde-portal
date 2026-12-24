@@ -1,6 +1,6 @@
 {
   "name": "booboo-beschwerde-portal",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "description": "Ein privates, abgesichertes Beschwerdeportal für Booboo.",
@@ -13,7 +13,7 @@
     "check:migrations": "python3 scripts/check_migrations.py"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "devDependencies": {
     "wrangler": "4.113.0"

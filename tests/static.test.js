@@ -1,79 +1,68 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
+import { decryptBackup, encryptBackup } from '../public/js/backup.js';
+import { mergePhotos } from '../public/js/photos.js';
+import { ALLOWED_CATEGORIES, ALLOWED_MOODS } from '../lib/validation.js';
+import { loginPage } from '../lib/login-page.js';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
+const index = await read('../public/index.html');
+const css = await read('../public/styles.css');
+const scripts = (await Promise.all((await readdir(new URL('../public/js/', import.meta.url))).map((name) => read(`../public/js/${name}`)))).join('\n');
 
-test('portal and dashboard use the same German category set', async () => {
-  const [index, validation] = await Promise.all([
-    read('../public/index.html'),
-    read('../lib/validation.js'),
-  ]);
-  const select = index.match(/<select id="category"[^>]*>([\s\S]*?)<\/select>/);
-  assert.ok(select, 'public category select exists');
-  const categories = [...select[1].matchAll(/<option(?:\s[^>]*)?>(.*?)<\/option>/g)]
-    .map((option) => option[1].replace(/&amp;/g, '&').trim());
-  const allowed = [...validation.matchAll(/^  '([^']+)',$/gm)].map((match) => match[1]);
-  const editSelect = index.match(/<select id="edit-category"[^>]*>([\s\S]*?)<\/select>/);
-  assert.ok(editSelect, 'dashboard category select exists');
-  const editCategories = [...editSelect[1].matchAll(/<option(?:\s[^>]*)?>(.*?)<\/option>/g)]
-    .map((option) => option[1].replace(/&amp;/g, '&').trim());
-  assert.deepEqual(categories, allowed);
-  assert.deepEqual(editCategories, allowed);
-  assert.match(index, /<html lang="de">/);
+test('portal and dashboard offer exactly the categories and moods the server accepts', () => {
+  for (const id of ['category', 'edit-category']) {
+    const options = index.match(new RegExp(`<select id="${id}"[^>]*>(.*?)</select>`))[1];
+    const names = [...options.matchAll(/<option>(.*?)<\/option>/g)].map((match) => match[1].replaceAll('&amp;', '&'));
+    assert.deepEqual(names, [...ALLOWED_CATEGORIES]);
+  }
+  const moods = [...index.matchAll(/name="mood" value="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(moods, [...ALLOWED_MOODS]);
 });
 
-test('dashboard actions, backup, upload and login are present', async () => {
-  const [index, app, middleware] = await Promise.all([
-    read('../public/index.html'),
-    read('../public/app.js'),
-    read('../functions/_middleware.js'),
-  ]);
-  for (const id of ['complaint-form', 'photos', 'priority', 'complaint-list', 'category-filter', 'sort-order', 'edit-dialog', 'create-backup', 'verify-backup', 'deep-health']) {
-    assert.match(index, new RegExp('id="' + id + '"'));
+test('every element the scripts look up exists in the page exactly once', () => {
+  const ids = [...index.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length, 'ids are unique');
+  const created = new Set([...scripts.matchAll(/\bid: '([^']+)'/g)].map((match) => match[1]));
+  const wanted = new Set([...scripts.matchAll(/\$\$?\('#([\w-]+)/g)].map((match) => match[1]));
+  assert.ok(wanted.size > 40);
+  for (const id of wanted) assert.ok(ids.includes(id) || created.has(id), `#${id}`);
+  for (const [, id] of index.matchAll(/(?:href|for|aria-labelledby)="#?([\w-]+)"/g)) {
+    if (!['admin'].includes(id)) assert.ok(ids.includes(id), `reference to ${id}`);
   }
-  for (const route of ['/api/complaints', '/api/admin/session', '/api/admin/health', '/api/admin/export']) {
-    assert.ok(app.includes(route), 'app uses ' + route);
-  }
-  assert.match(middleware, /Booboo — Privater Bereich/);
-  assert.match(middleware, /checkLoginRateLimit/);
-  assert.ok(middleware.includes('function secured(response, options)'));
-  assert.ok(middleware.includes('.note{align-self:flex-end;'));
-  assert.ok(!middleware.includes('.note{position:absolute;'));
 });
 
-test('visual system respects motion preferences and avoids third-party font dependencies', async () => {
-  const [index, css, login] = await Promise.all([
-    read('../public/index.html'),
-    read('../public/styles.css'),
-    read('../functions/_middleware.js'),
-  ]);
-  assert.doesNotMatch(index + css + login, /fonts\.googleapis|fonts\.gstatic/i);
+test('every local file the pages reference is part of the project', async () => {
+  const references = [...(index + loginPage() + css).matchAll(/(?:href|src)="(\/[^"#]+)"|url\("(\/[^"]+)"\)/g)].map((match) => match[1] || match[2]);
+  const manifest = JSON.parse(await read('../public/manifest.webmanifest'));
+  for (const path of new Set([...references, ...manifest.icons.map((icon) => icon.src)])) await read(`../public${path}`);
+});
+
+test('nothing is loaded from other servers and motion preferences are respected', () => {
+  const external = [...(index + css + scripts + loginPage()).matchAll(/https?:\/\/[^\s"')]+/g)].map((match) => match[0]);
+  assert.deepEqual(external.filter((url) => !url.startsWith('http://www.w3.org/')), []);
+  assert.doesNotMatch(index, /\son\w+=|<script(?![^>]*\ssrc=)/, 'inline scripts would be blocked by the content security policy');
   assert.match(css, /prefers-reduced-motion/);
-  assert.match(css, /@keyframes/);
-  assert.match(css, /--rose/);
+  assert.doesNotMatch(index + scripts + css, /telegram|t\.me\//i);
 });
 
-test('public experience has no Telegram integration', async () => {
-  const [index, app, css] = await Promise.all([
-    read('../public/index.html'),
-    read('../public/app.js'),
-    read('../public/styles.css'),
-  ]);
-  assert.doesNotMatch(index + app + css, /telegram/i);
-  assert.ok(!index.includes('t.me/') && !app.includes('t.me/') && !css.includes('t.me/'));
+test('backups open again with the right password and only then', async () => {
+  const payload = { manifest: { format: 'booboo-portal-export', complaints: [{ title: 'Größe 😤' }] }, files: [], missing: [] };
+  const file = await encryptBackup(payload, 'sicheres-passwort');
+  assert.deepEqual(await decryptBackup(file, 'sicheres-passwort'), payload);
+  await assert.rejects(decryptBackup(file, 'falsch'), /Passwort stimmt nicht/);
+  await assert.rejects(decryptBackup(new Blob(['nope']), 'x'), /kein Booboo-Backup/);
+  await assert.rejects(decryptBackup(new Blob([]), 'x'), /kein Booboo-Backup/);
 });
 
-test('legacy outbound delivery code is not part of the active complaint path', async () => {
-  const [create, update, restore, library, schema, health, exportRoute] = await Promise.all([
-    read('../functions/api/complaints/index.js'),
-    read('../functions/api/complaints/[id].js'),
-    read('../functions/api/complaints/[id]/restore.js'),
-    read('../lib/complaints.js'),
-    read('../lib/schema.js'),
-    read('../functions/api/admin/health.js'),
-    read('../functions/api/admin/export.js'),
-  ]);
-  const active = [create, update, restore, library, schema, health, exportRoute].join('\n');
-  assert.doesNotMatch(active, /notification_outbox|notification_deliveries/);
+test('photo selection accepts untyped HEIC files, skips duplicates and stops at five', () => {
+  const file = (name, type = 'image/jpeg', size = 10) => ({ name, type, size, lastModified: 1 });
+  assert.equal(mergePhotos([], [file('a.heic', ''), file('b.HEIF', 'application/octet-stream')]).photos.length, 2);
+  assert.match(mergePhotos([], [file('a.pdf', 'application/pdf')]).issue, /kein JPG/);
+  assert.equal(mergePhotos([file('a')], [file('a')]).photos.length, 1);
+  assert.match(mergePhotos([], [file('a', 'image/png', 26 * 1024 ** 2)]).issue, /25 MB/);
+  const many = mergePhotos([], [...'abcdefg'].map((name) => file(name)));
+  assert.equal(many.photos.length, 5);
+  assert.match(many.issue, /Mehr als 5/);
 });

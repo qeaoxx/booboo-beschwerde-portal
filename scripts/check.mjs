@@ -3,7 +3,7 @@ import { dirname, extname, join, relative, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const root = new URL('..', import.meta.url).pathname;
-const ignored = new Set(['node_modules', '.git', 'sources']);
+const ignored = new Set(['node_modules', '.git', '.wrangler', 'sources']);
 const files = [];
 
 async function walk(directory) {

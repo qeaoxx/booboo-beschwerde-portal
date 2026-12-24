@@ -2,18 +2,22 @@ import { json, logError, requireSameOrigin } from '../../../lib/http.js';
 import { ensureSchema } from '../../../lib/schema.js';
 import { isAdminSession } from '../../../lib/security.js';
 
-async function listKvKeys(kv, prefix, maximum = 100_000) {
+// Ein Foto liegt kurz in KV, bevor seine Beschwerde in D1 steht. Frische Dateien gelten deshalb nie als verwaist.
+const ORPHAN_GRACE_MS = 60 * 60 * 1000;
+
+async function listKvEntries(kv, prefix, maximum = 100_000) {
   const keys = [];
   let cursor;
   do {
     const page = await kv.list({ prefix, limit: 1000, cursor });
-    keys.push(...page.keys.map((item) => item.name));
+    keys.push(...page.keys.map((item) => ({ name: item.name, uploadedAt: Date.parse(item.metadata?.uploadedAt || '') || 0 })));
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor && keys.length < maximum);
   return keys.slice(0, maximum);
 }
 
 async function integrity(env, { includeAll = false } = {}) {
+  const entries = await listKvEntries(env.PHOTOS, 'complaints/');
   const { results: rows } = await env.DB.prepare(
     `SELECT p.id, p.storage_key, d.thumbnail_storage_key
      FROM complaint_photos p LEFT JOIN photo_derivatives d ON d.photo_id = p.id`,
@@ -23,9 +27,12 @@ async function integrity(env, { includeAll = false } = {}) {
     if (row.storage_key) expected.add(row.storage_key);
     if (row.thumbnail_storage_key) expected.add(row.thumbnail_storage_key);
   }
-  const actual = new Set(await listKvKeys(env.PHOTOS, 'complaints/'));
+  const actual = new Set(entries.map((entry) => entry.name));
   const missing = [...expected].filter((key) => !actual.has(key));
-  const orphaned = [...actual].filter((key) => !expected.has(key));
+  const settledBefore = Date.now() - ORPHAN_GRACE_MS;
+  const orphaned = entries
+    .filter((entry) => !expected.has(entry.name) && entry.uploadedAt < settledBefore)
+    .map((entry) => entry.name);
   return {
     expected: expected.size,
     actual: actual.size,

@@ -68,7 +68,7 @@ export async function onRequestPost(context) {
       const storageKey = `complaints/${complaint.id}/${photoId}/original`;
       const filename = cleanFilename(item.photo.name);
       await context.env.PHOTOS.put(storageKey, item.photo.stream(), {
-        metadata: { complaintId: complaint.id, photoId, kind: 'original', contentType: item.contentType, filename },
+        metadata: { complaintId: complaint.id, photoId, kind: 'original', contentType: item.contentType, uploadedAt: now },
       });
       uploaded.push({ key: storageKey, kind: 'photo' });
 
@@ -76,7 +76,7 @@ export async function onRequestPost(context) {
       if (item.thumbnail) {
         thumbnailStorageKey = `complaints/${complaint.id}/${photoId}/thumbnail`;
         await context.env.PHOTOS.put(thumbnailStorageKey, item.thumbnail.stream(), {
-          metadata: { complaintId: complaint.id, photoId, kind: 'thumbnail', contentType: item.thumbnailType },
+          metadata: { complaintId: complaint.id, photoId, kind: 'thumbnail', contentType: item.thumbnailType, uploadedAt: now },
         });
         uploaded.push({ key: thumbnailStorageKey, kind: 'thumbnail' });
         derivativeStatements.push(
@@ -169,11 +169,11 @@ export async function onRequestGet({ request, env }) {
   const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
   const sql = `SELECT
       c.id, c.title, c.details, c.category, c.mood, c.status, c.priority, c.created_at,
-      s.updated_at, s.heard_at, s.resolved_at, s.deleted_at, s.response_text, s.resolution_text, s.due_at, s.version,
+      s.updated_at, s.heard_at, s.resolved_at, s.deleted_at, s.response_text, s.resolution_text, s.due_at, s.version
     FROM complaints c
     LEFT JOIN complaint_state s ON s.complaint_id = c.id
     ${where}
-    ORDER BY ${sortSql(url.searchParams.get('sort'))}
+    ORDER BY ${sortSql(url.searchParams.get('sort'))}, c.id ASC
     LIMIT ? OFFSET ?`;
   const { results } = await env.DB.prepare(sql).bind(...bindings, limit + 1, offset).all();
   const hasMore = results.length > limit;

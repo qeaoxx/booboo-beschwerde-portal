@@ -1,24 +1,16 @@
 {
   "name": "Booboo Beschwerde Portal",
-  "short_name": "Booboo Portal",
-  "description": "Das private Beschwerdeportal für berechtigte Gefühle.",
+  "short_name": "Booboo",
+  "description": "Der private Beschwerde-Schalter für absolut berechtigte Gefühle.",
   "lang": "de-DE",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#f8f6f3",
-  "theme_color": "#f8f6f3",
-  "categories": [
-    "lifestyle",
-    "utilities"
-  ],
+  "background_color": "#f2a3bb",
+  "theme_color": "#f2a3bb",
   "icons": [
-    {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
