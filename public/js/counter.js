@@ -1,6 +1,6 @@
 import { api, upload } from './api.js';
 import { clerkSays, floatHearts, setClerkMood, setupClerk } from './clerk.js';
-import { MAX_PHOTOS, createThumbnail, mergePhotos } from './photos.js';
+import { MAX_PHOTOS, createThumbnail, makeViewable, mergePhotos } from './photos.js';
 import { clearNotifications, forgetPush } from './push.js';
 import { $, caseNumber, el, formatBytes, formatDate, moodHeart, plural, say, stamp, storage, toast } from './ui.js';
 
@@ -164,7 +164,8 @@ async function submit(event) {
     data.set('category', $('#category').value);
     data.set('priority', field('priority').value);
     data.set('mood', field('mood').value);
-    for (const [index, photo] of photos.entries()) {
+    for (const [index, original] of photos.entries()) {
+      const photo = await makeViewable(original);
       data.append('photos', photo, photo.name);
       data.append('thumbnails', await createThumbnail(photo) || new Blob([]), `vorschau-${index}`);
     }

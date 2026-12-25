@@ -43,7 +43,11 @@ function sameKey(subscription, key) {
 }
 
 async function currentSubscription() {
-  const registration = await navigator.serviceWorker.ready;
+  // „ready“ wartet ewig, wenn der Service Worker nicht starten konnte.
+  const registration = await Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise((_, reject) => { setTimeout(() => reject(new Error('Service Worker fehlt')), 8000); }),
+  ]);
   return { registration, subscription: await registration.pushManager.getSubscription() };
 }
 

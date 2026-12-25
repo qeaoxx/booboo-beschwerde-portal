@@ -27,29 +27,72 @@ export function mergePhotos(current, added) {
   return { photos, issue };
 }
 
-export async function createThumbnail(file) {
-  let bitmap;
+/** Manche Browser öffnen HEIC nur als <img>, nicht über createImageBitmap. */
+async function decode(file) {
   try {
-    bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, 640 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise((resolve) => { canvas.toBlob(resolve, 'image/webp', 0.8); });
-    return blob && blob.size <= MAX_THUMBNAIL_BYTES ? blob : null;
+    return await createImageBitmap(file);
   } catch {
-    return null; // Zum Beispiel HEIC in Chrome: Das Original wird trotzdem gespeichert.
-  } finally {
-    bitmap?.close?.();
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return image;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   }
 }
 
-/** Bild mit Ersatztext, falls der Browser das Format nicht anzeigen kann. */
-export function photoImage(src, filename, props = {}) {
+async function redraw(file, longestSide, types, quality) {
+  const picture = await decode(file);
+  const width = picture.naturalWidth || picture.width;
+  const height = picture.naturalHeight || picture.height;
+  const scale = Math.min(1, longestSide / Math.max(width, height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#fff'; // JPEG kennt keine Transparenz.
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(picture, 0, 0, canvas.width, canvas.height);
+  picture.close?.();
+  for (const type of types) {
+    const blob = await new Promise((resolve) => { canvas.toBlob(resolve, type, quality); });
+    // Safari kann kein WebP schreiben und liefert stattdessen stillschweigend ein riesiges PNG.
+    if (blob?.type === type) return blob;
+  }
+  return null;
+}
+
+export async function createThumbnail(file) {
+  try {
+    const blob = await redraw(file, 640, ['image/webp', 'image/jpeg'], 0.8);
+    return blob && blob.size <= MAX_THUMBNAIL_BYTES ? blob : null;
+  } catch {
+    return null; // Zum Beispiel HEIC in Chrome: Das Original wird trotzdem gespeichert.
+  }
+}
+
+/** iPhones fotografieren in HEIC, das fast nur Apple anzeigen kann. Wo es geht, wird daraus vor dem Senden ein JPEG. */
+export async function makeViewable(file) {
+  if (!/^image\/hei[cf]$/.test(file.type) && !/\.hei[cf]$/i.test(file.name)) return file;
+  try {
+    const blob = await redraw(file, 4096, ['image/jpeg'], 0.9);
+    if (!blob || blob.size > MAX_PHOTO_BYTES) return file;
+    return new File([blob], `${file.name.replace(/\.hei[cf]$/i, '')}.jpg`, { type: 'image/jpeg', lastModified: file.lastModified });
+  } catch {
+    return file;
+  }
+}
+
+/** Bild mit Ersatz, falls der Browser das Format nicht anzeigen kann: erst die Vorschau, dann der Dateiname. */
+export function photoImage(src, filename, props = {}, fallback = '') {
   const image = el('img', { src, alt: filename || 'Beweisfoto', decoding: 'async', ...props });
   image.addEventListener('error', () => {
-    image.replaceWith(el('span', { class: 'photo-fallback' }, filename || 'Foto ohne Vorschau'));
+    image.replaceWith(fallback
+      ? photoImage(fallback, filename, props)
+      : el('span', { class: 'photo-fallback' }, filename || 'Foto ohne Vorschau'));
   }, { once: true });
   return image;
 }
@@ -60,7 +103,7 @@ let position = 0;
 function showPhoto() {
   const photo = gallery[position];
   const path = `/api/photos/${encodeURIComponent(photo.id)}`;
-  $('#photo-stage').replaceChildren(photoImage(path, photo.filename));
+  $('#photo-stage').replaceChildren(photoImage(path, photo.filename, {}, photo.hasThumbnail ? `${path}?variant=thumb` : ''));
   $('#photo-caption').textContent = gallery.length > 1 ? `${position + 1} von ${gallery.length}` : '';
   $('#photo-download').href = path;
   $('#photo-download').download = photo.filename || 'foto';

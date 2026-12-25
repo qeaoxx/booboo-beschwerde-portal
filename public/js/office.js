@@ -239,7 +239,11 @@ function replyForm(item) {
   due.value = values.dueAt;
   const save = el('button', { class: 'button', type: 'submit' }, 'Antwort speichern');
   const read = () => ({ responseText: response.value, resolutionText: resolution.value, dueAt: due.value });
+  const dueNote = el('span', { class: 'optional' });
   const sync = () => {
+    // Safari zeigt im leeren Feld das heutige Datum an, als wäre es eingetragen.
+    dueNote.textContent = due.value ? 'nur für dich' : 'nur für dich, noch keine gesetzt';
+    due.classList.toggle('is-empty', !due.value);
     const dirty = JSON.stringify(read()) !== JSON.stringify(savedReply(item));
     if (dirty) drafts.set(item.id, read());
     else drafts.delete(item.id);
@@ -272,7 +276,7 @@ function replyForm(item) {
   el('div', { class: 'cells' },
     el('div', { class: 'cell' }, el('label', { class: 'cell-label', for: 'reply-response' }, 'Deine Antwort'), response),
     el('div', { class: 'cell' }, el('label', { class: 'cell-label', for: 'reply-resolution' }, 'Wiedergutmachung'), resolution),
-    el('div', { class: 'cell' }, el('label', { class: 'cell-label', for: 'reply-due' }, 'Wiedervorlage ', el('span', { class: 'optional' }, 'nur für dich')), due)),
+    el('div', { class: 'cell' }, el('label', { class: 'cell-label', for: 'reply-due' }, 'Wiedervorlage ', dueNote), due)),
   el('div', { class: 'reply-foot' }, save, el('p', { class: 'hint' }, 'Antwort und Wiedergutmachung erscheinen am Schalter unter „Deine Beschwerden“.')));
 }
 
@@ -620,8 +624,8 @@ export function setupOffice() {
   window.addEventListener('beforeunload', (event) => { if (drafts.size) event.preventDefault(); });
   const keepCurrent = () => {
     const visible = document.visibilityState === 'visible' && !$('#admin-view').hidden;
-    if (visible && loadedAt && navigator.onLine && !$('dialog[open]') && Date.now() - loadedAt > REFRESH_MS - 1000) refresh(true);
+    if (visible && loadedAt && navigator.onLine && !$('dialog[open]') && Date.now() - loadedAt >= REFRESH_MS) refresh(true);
   };
   document.addEventListener('visibilitychange', keepCurrent);
-  setInterval(keepCurrent, REFRESH_MS);
+  setInterval(keepCurrent, 5_000);
 }
