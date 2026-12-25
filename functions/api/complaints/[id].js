@@ -133,7 +133,7 @@ export async function onRequestPatch(context) {
   }
 
   const news = newsFor(current, next);
-  if (news) notify(context, 'counter', { title: news, body: next.title, url: `/#meine/${current.id}`, tag: current.id });
+  if (news) await notify(context, 'counter', { title: news, body: next.title, url: `/#meine/${current.id}`, tag: current.id });
   return json({ complaint: await loadComplaint(context.env, current.id) });
 }
 

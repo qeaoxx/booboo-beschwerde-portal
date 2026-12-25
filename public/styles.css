@@ -205,6 +205,8 @@ input[type="datetime-local"] { min-height: 1.5em; }
 .floor > .bell-card { max-width: 760px; margin: 0 auto; }
 .floor > .mine { margin-top: 44px; }
 #office-bell { margin-bottom: 24px; }
+#push-devices:not(:empty) { margin-top: 4px; }
+#push-devices.is-warning { color: var(--cherry-dark); font-weight: 700; }
 
 /* Deine Beschwerden --------------------------------------------------- */
 .mine { max-width: 760px; margin: 20px auto 0; scroll-margin-top: 20px; }

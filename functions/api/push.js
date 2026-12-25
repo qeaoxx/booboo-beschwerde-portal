@@ -1,5 +1,5 @@
 import { json, requireSameOrigin } from '../../lib/http.js';
-import { AUDIENCES, parseSubscription, removeSubscription, saveSubscription, sendTo, vapidKeys } from '../../lib/push.js';
+import { AUDIENCES, lastOutcome, parseSubscription, removeSubscription, saveSubscription, sendTo, serviceName, subscriptionsFor, vapidKeys } from '../../lib/push.js';
 import { ensureSchema } from '../../lib/schema.js';
 import { isAdminSession } from '../../lib/security.js';
 
@@ -8,9 +8,16 @@ const WELCOME = {
   counter: { title: 'Der Schalter meldet sich ab jetzt hier', body: 'Du erfährst sofort, wenn deine Beschwerde beantwortet wird.', url: '/#meine' },
 };
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
   await ensureSchema(env.DB);
-  return json({ publicKey: (await vapidKeys(env.DB)).publicKey });
+  const { publicKey } = await vapidKeys(env.DB);
+  if (!(await isAdminSession(request, env))) return json({ publicKey });
+  const area = async (audience) => ({
+    devices: (await subscriptionsFor(env.DB, audience)).map((item) => ({ service: serviceName(item.endpoint), since: item.created_at })),
+    last: await lastOutcome(env.DB, audience),
+  });
+  const [office, counter] = await Promise.all([area('office'), area('counter')]);
+  return json({ publicKey, office, counter });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -24,8 +31,8 @@ export async function onRequestPost({ request, env }) {
   await saveSubscription(env.DB, body.audience, subscription);
   if (body.quiet) return json({ ok: true });
 
-  const delivered = await sendTo(env.DB, [subscription], { ...WELCOME[body.audience], tag: 'willkommen' }, new URL(request.url).origin);
-  if (delivered) return json({ ok: true });
+  const [result] = await sendTo(env.DB, [subscription], { ...WELCOME[body.audience], tag: 'willkommen' }, new URL(request.url).origin);
+  if (result.outcome === 'delivered') return json({ ok: true });
   await removeSubscription(env.DB, subscription.endpoint, body.audience);
   return json({ error: 'Die Probe-Nachricht kam nicht durch. Bitte versuch es noch einmal.' }, 502);
 }

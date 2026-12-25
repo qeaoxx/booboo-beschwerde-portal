@@ -1,14 +1,15 @@
 import { api } from './api.js';
-import { $, say, storage, toast } from './ui.js';
+import { $, formatDate, plural, say, storage, toast } from './ui.js';
 
 const KEY = 'booboo-push';
+const DECLINED = 'booboo-push-aus';
 const AREAS = {
   counter: {
-    off: 'Lass es klingeln, sobald deine Beschwerde beantwortet wird.',
-    on: 'Dieses Gerät klingelt, sobald deine Beschwerde beantwortet wird.',
+    off: 'Du reichst Beschwerden ein? Lass es klingeln, sobald eine davon beantwortet wird.',
+    on: 'Dieses Gerät klingelt, sobald eine Beschwerde beantwortet wird.',
   },
   office: {
-    off: 'Lass es klingeln, sobald eine neue Beschwerde eingeht.',
+    off: 'Du liest die Beschwerden? Lass es klingeln, sobald eine neue eingeht.',
     on: 'Dieses Gerät klingelt, sobald eine neue Beschwerde eingeht.',
   },
 };
@@ -64,21 +65,60 @@ function render(area) {
   const button = $('button', card);
   const on = enabledAreas().includes(area) && supported && Notification.permission === 'granted';
   let text = AREAS[area][on ? 'on' : 'off'];
+  const needsApp = !supported && isApple && !isInstalled;
   let action = true;
   if (!supported) {
-    card.hidden = !(isApple && !isInstalled);
-    text = `${AREAS[area].off} ${IPHONE}`;
+    card.hidden = !needsApp && area === 'counter';
+    text = needsApp ? `${AREAS[area].off} ${IPHONE}` : 'Dieser Browser kann keine Benachrichtigungen empfangen. Nimm dafür dein Handy.';
     action = false;
   } else if (Notification.permission === 'denied') {
     text = BLOCKED;
     action = false;
   }
   card.classList.toggle('is-on', on);
-  card.classList.toggle('is-muted', supported && Notification.permission === 'denied');
+  card.classList.toggle('is-muted', !action && !needsApp);
   $('.bell-text', card).textContent = text;
   button.hidden = !action;
   button.disabled = false;
   button.textContent = on ? 'Ausschalten' : 'Einschalten';
+}
+
+/** Zeigt im Postfach, wo es überhaupt klingelt und ob die letzte Nachricht ankam. */
+export async function showDevices() {
+  const { office, counter } = await api('/api/push');
+  if (!office) return;
+  const where = ({ devices }) => `${plural(devices.length, 'Gerät', 'Geräten')} (${[...new Set(devices.map((device) => device.service))].join(', ')})`;
+  const last = office.last && (office.last.outcome === 'delivered'
+    ? `Zuletzt geklingelt: ${formatDate(office.last.at)}.`
+    : `Die letzte Nachricht vom ${formatDate(office.last.at)} kam nicht an (${office.last.service}).`);
+  $('#push-devices').textContent = [
+    office.devices.length ? `Neue Beschwerden klingeln auf ${where(office)}.` : 'Neue Beschwerden klingeln zurzeit auf keinem Gerät.',
+    counter.devices.length ? `Antworten klingeln auf ${where(counter)}.` : 'Am Schalter hat noch niemand die Klingel eingeschaltet.',
+    last,
+  ].filter(Boolean).join(' ');
+  $('#push-devices').classList.toggle('is-warning', !office.devices.length || (office.last && office.last.outcome !== 'delivered'));
+  $('#push-test').hidden = !office.devices.length;
+}
+
+async function ringTest(button) {
+  button.disabled = true;
+  try {
+    const { results } = await api('/api/push/test', { method: 'POST' });
+    const arrived = results.filter((result) => result.outcome === 'delivered').length;
+    toast(arrived === results.length
+      ? `Probe an ${plural(arrived, 'Gerät', 'Geräte')} verschickt. Klingelt es nicht, prüfe dort „Nicht stören“ und die Mitteilungen.`
+      : `Nur ${arrived} von ${results.length} Geräten erreicht. Schalte die Klingel auf dem fehlenden Gerät neu ein.`);
+    await showDevices();
+  } catch (error) {
+    toast(error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+/** Stößt die Zustellung kurz nach dem Speichern noch einmal an, falls der erste Versuch hängen blieb. */
+export function nudgePush() {
+  setTimeout(() => { api('/api/push/flush', { method: 'POST' }).catch(() => undefined); }, 9_000);
 }
 
 async function switchOn(area) {
@@ -87,6 +127,7 @@ async function switchOn(area) {
   const subscription = await subscribe();
   await api('/api/push', { method: 'POST', body: { audience: area, subscription } });
   remember(area, true);
+  storage.set(DECLINED, storage.get(DECLINED, []).filter((other) => other !== area));
 }
 
 async function switchOff(area) {
@@ -96,6 +137,7 @@ async function switchOff(area) {
     if (enabledAreas().every((other) => other === area)) await subscription.unsubscribe();
   }
   remember(area, false);
+  storage.set(DECLINED, [...new Set([...storage.get(DECLINED, []), area])]);
   toast('Benachrichtigungen sind aus.');
 }
 
@@ -105,6 +147,22 @@ export async function renewPush(area) {
   try {
     await api('/api/push', { method: 'POST', body: { audience: area, subscription: await subscribe(), quiet: true } });
   } catch { /* Beim nächsten Öffnen wird es erneut versucht. */ }
+}
+
+/** Wer Benachrichtigungen erlaubt hat und das Postfach öffnet, will neue Beschwerden hören – außer er hat es hier ausgeschaltet. */
+export async function joinOffice() {
+  if (!supported || Notification.permission !== 'granted') return;
+  if (enabledAreas().includes('office')) {
+    await renewPush('office');
+    return;
+  }
+  if (storage.get(DECLINED, []).includes('office')) return;
+  try {
+    await api('/api/push', { method: 'POST', body: { audience: 'office', subscription: await subscribe(), quiet: true } });
+    remember('office', true);
+    render('office');
+    toast('Dieses Gerät klingelt jetzt auch bei neuen Beschwerden.');
+  } catch { /* Der Schalter „Einschalten“ bleibt sichtbar. */ }
 }
 
 /** Räumt Benachrichtigungen weg, deren Beschwerde gerade gelesen wird. */
@@ -119,6 +177,7 @@ export async function clearNotifications(ids) {
 export async function forgetPush() {
   if (!supported || !enabledAreas().length) return;
   storage.remove(KEY);
+  storage.remove(DECLINED);
   const { subscription } = await currentSubscription();
   if (!subscription) return;
   await Promise.allSettled([
@@ -144,8 +203,10 @@ export function setupPush(onRefresh) {
         say(error, problem.status ? problem.message : 'Das hat auf diesem Gerät nicht geklappt. Bitte versuch es noch einmal.');
       }
       render(area);
+      if (area === 'office') showDevices().catch(() => undefined);
     });
   }
+  $('#push-test').addEventListener('click', (event) => ringTest(event.currentTarget));
   if (!('serviceWorker' in navigator)) return;
   navigator.serviceWorker.register('/sw.js').catch(() => undefined);
   navigator.serviceWorker.addEventListener('message', ({ data }) => {

@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { setupBackup } from './backup.js';
 import { openPhotos, photoImage } from './photos.js';
-import { clearNotifications, renewPush } from './push.js';
+import { clearNotifications, joinOffice, nudgePush, showDevices } from './push.js';
 import {
   $, $$, PRIORITIES, STATUSES, caseNumber, confirmDialog, el, emptyNote, formatBytes, formatDate, moodHeart, moodName, plural, say, stamp, toast,
 } from './ui.js';
@@ -81,7 +81,7 @@ async function load(quiet) {
     if (shown && (!view.openId || view.openId === shownId) && shown === JSON.stringify(find(shownId))) renderList(visibleItems(), shownId);
     else render();
     if (!quiet) {
-      renewPush('office');
+      joinOffice().then(showDevices).catch(() => undefined);
       await loadHealth();
     }
   } catch (error) {
@@ -370,6 +370,7 @@ function renderFiltered() {
 
 async function patch(id, body) {
   const { complaint } = await api(`/api/complaints/${encodeURIComponent(id)}`, { method: 'PATCH', body });
+  nudgePush();
   return complaint;
 }
 

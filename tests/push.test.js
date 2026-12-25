@@ -205,3 +205,55 @@ test('the submitter can react to an answer, and a new answer asks again', async 
   await portal.send(`/api/complaints/${id}`, { method: 'DELETE' });
   assert.equal(await react('more'), 404);
 });
+
+test('a message that fails is kept and arrives with the next activity, exactly once', async (t) => {
+  let mode = 503;
+  const sent = pushService(t, () => mode);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const portal = await openPortal();
+  const office = await device('office');
+  await subscribe(portal, 'office', office, { quiet: true });
+  await portal.submit({ title: 'Nicht verlieren' });
+  await portal.settled();
+  assert.equal(portal.db.rows('SELECT * FROM push_outbox').length, 1);
+  assert.equal((await portal.json('/api/push')).data.office.last.outcome, 'failed');
+
+  mode = 201;
+  sent.length = 0;
+  await portal.json('/api/push/flush', { method: 'POST' });
+  assert.equal(sent.length, 0, 'still reserved by the first attempt');
+  t.mock.timers.tick(9000);
+  await Promise.all([1, 2, 3].map(() => portal.json('/api/push/flush', { method: 'POST' })));
+  await portal.settled();
+  assert.equal(sent.length, 1);
+  assert.equal((await office.open(sent[0].body)).body, 'Nicht verlieren');
+  assert.equal(portal.db.rows('SELECT * FROM push_outbox').length, 0);
+  assert.equal((await portal.json('/api/push')).data.office.last.outcome, 'delivered');
+
+  mode = 503;
+  await portal.submit();
+  for (let round = 0; round < 12; round += 1) {
+    t.mock.timers.tick(9000);
+    await portal.json('/api/complaints');
+    await portal.settled();
+  }
+  assert.equal(portal.db.rows('SELECT * FROM push_outbox').length, 0, 'gives up in the end');
+});
+
+test('the inbox can see which devices ring and try them out, the counter cannot', async (t) => {
+  const sent = pushService(t);
+  const portal = await openPortal();
+  assert.deepEqual((await portal.json('/api/push')).data.office, { devices: [], last: null });
+  const phone = await device('x', 'web.push.apple.com');
+  await subscribe(portal, 'office', phone, { quiet: true });
+  await subscribe(portal, 'counter', await device('y'), { quiet: true });
+  const { data } = await portal.json('/api/push');
+  assert.deepEqual([data.office.devices[0].service, data.counter.devices[0].service], ['Apple', 'Android oder Chrome']);
+  assert.doesNotMatch(JSON.stringify(data), /https:|p256dh/, 'addresses stay on the server');
+  assert.deepEqual((await portal.json('/api/push/test', { method: 'POST' })).data.results, [{ service: 'Apple', outcome: 'delivered' }]);
+  assert.match((await phone.open(sent.at(-1).body)).title, /Probeklingeln/);
+  assert.equal(sent.length, 1);
+  portal.cookies.delete('booboo_admin');
+  assert.deepEqual(Object.keys((await portal.json('/api/push')).data), ['publicKey']);
+  assert.equal((await portal.json('/api/push/test', { method: 'POST' })).status, 401);
+});

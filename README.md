@@ -20,7 +20,7 @@ wrangler pages secret put BOOBOO_ADMIN_PASSWORD --project-name booboo-portal
 
 ## Benachrichtigungen
 
-Im Postfach und am Schalter lässt sich pro Gerät eine Klingel einschalten (Web Push). Das Postfach klingelt bei neuen Beschwerden, der Schalter bei Antworten und Stempeln. Das dafür nötige Schlüsselpaar erzeugt das Portal beim ersten Gebrauch selbst und legt es in D1 ab; es ist nichts einzurichten. Auf dem iPhone (ab iOS 16.4) muss das Portal zuerst über „Zum Home-Bildschirm“ als App gespeichert werden.
+Im Postfach und am Schalter lässt sich pro Gerät eine Klingel einschalten (Web Push). Das Postfach klingelt bei neuen Beschwerden, der Schalter bei Antworten und Stempeln. Das Postfach zeigt, auf wie vielen Geräten es klingelt, ob die letzte Nachricht ankam, und kann probeklingeln. Kommt eine Nachricht nicht durch, wird sie bei der nächsten Aktivität erneut zugestellt. Das dafür nötige Schlüsselpaar erzeugt das Portal beim ersten Gebrauch selbst und legt es in D1 ab; es ist nichts einzurichten. Auf dem iPhone (ab iOS 16.4) muss das Portal zuerst über „Zum Home-Bildschirm“ als App gespeichert werden.
 
 ## Kostenloses Hosting mit Cloudflare Pages und D1
 

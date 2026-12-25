@@ -1,7 +1,7 @@
 import { api, upload } from './api.js';
 import { clerkSays, floatHearts, setClerkMood, setupClerk } from './clerk.js';
 import { MAX_PHOTOS, createThumbnail, makeViewable, mergePhotos } from './photos.js';
-import { clearNotifications, forgetPush } from './push.js';
+import { clearNotifications, forgetPush, nudgePush } from './push.js';
 import { $, caseNumber, el, formatBytes, formatDate, moodHeart, plural, say, stamp, storage, toast } from './ui.js';
 
 const DRAFT = 'booboo-draft';
@@ -171,6 +171,7 @@ async function submit(event) {
     }
     const result = await upload('/api/complaints', data, showProgress);
     rememberMine(result.complaint.id);
+    nudgePush();
     showReceipt({ ...sent, id: result.complaint.id });
   } catch (error) {
     lastAttemptFailed = true;
@@ -244,6 +245,7 @@ function reactionButtons(item) {
         try {
           await api('/api/complaints/reaction', { method: 'POST', body: { id: item.id, reaction } });
           item.reaction = reaction;
+          nudgePush();
           if (reaction === 'accepted') floatHearts(event.target.closest('.reaction') || group, 10);
           const next = reactionButtons(item);
           group.replaceWith(next);

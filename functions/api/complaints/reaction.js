@@ -30,7 +30,7 @@ export async function onRequestPost(context) {
     await env.DB.prepare(
       `INSERT INTO complaint_events (id, complaint_id, event_type, payload, created_at) VALUES (?, ?, 'reaction', ?, ?)`,
     ).bind(crypto.randomUUID(), row.id, JSON.stringify({ reaction: body.reaction }), new Date().toISOString()).run();
-    notify(context, 'office', { title: NEWS[body.reaction], body: row.title, url: `/#admin/${row.id}`, tag: row.id });
+    await notify(context, 'office', { title: NEWS[body.reaction], body: row.title, url: `/#admin/${row.id}`, tag: row.id });
   }
   return json({ reaction: body.reaction });
 }

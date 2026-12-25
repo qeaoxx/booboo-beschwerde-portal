@@ -1,6 +1,6 @@
 import { attachPhotos, complaintFromRow, loadReactions } from '../../../lib/complaints.js';
 import { json, logError, requestId, requireSameOrigin } from '../../../lib/http.js';
-import { notify } from '../../../lib/push.js';
+import { flushLater, notify } from '../../../lib/push.js';
 import { ensureSchema } from '../../../lib/schema.js';
 import { isAdminSession } from '../../../lib/security.js';
 import { cleanFilename, escapeLike, parseLimit, parsePage, validateComplaintForm } from '../../../lib/validation.js';
@@ -10,26 +10,6 @@ function sortSql(value) {
   if (value === 'priority') return `CASE c.priority WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 WHEN 'normal' THEN 3 WHEN 'low' THEN 4 ELSE 5 END, c.created_at DESC`;
   if (value === 'due') return 'CASE WHEN s.due_at IS NULL THEN 1 ELSE 0 END, s.due_at ASC, c.created_at DESC';
   return 'c.created_at DESC';
-}
-
-async function dashboardStats(env) {
-  const row = await env.DB.prepare(
-    `SELECT
-      SUM(CASE WHEN s.deleted_at IS NULL AND c.status = 'new' THEN 1 ELSE 0 END) AS new_count,
-      SUM(CASE WHEN s.deleted_at IS NULL AND c.status = 'heard' THEN 1 ELSE 0 END) AS heard_count,
-      SUM(CASE WHEN s.deleted_at IS NULL AND c.status = 'resolved' THEN 1 ELSE 0 END) AS resolved_count,
-      SUM(CASE WHEN s.deleted_at IS NOT NULL THEN 1 ELSE 0 END) AS deleted_count,
-      COUNT(*) AS total_count
-     FROM complaints c
-     LEFT JOIN complaint_state s ON s.complaint_id = c.id`,
-  ).first();
-  return {
-    new: Number(row?.new_count || 0),
-    heard: Number(row?.heard_count || 0),
-    resolved: Number(row?.resolved_count || 0),
-    deleted: Number(row?.deleted_count || 0),
-    total: Number(row?.total_count || 0),
-  };
 }
 
 export async function onRequestPost(context) {
@@ -129,7 +109,7 @@ export async function onRequestPost(context) {
     return json({ error: 'Die Beschwerde konnte nicht sicher gespeichert werden. Bitte versuche es erneut.' }, 500);
   }
 
-  notify(context, 'office', {
+  await notify(context, 'office', {
     title: `${complaint.priority === 'urgent' ? 'Dringende' : 'Neue'} Beschwerde ${complaint.mood}`,
     body: complaint.title,
     url: `/#admin/${complaint.id}`,
@@ -138,9 +118,12 @@ export async function onRequestPost(context) {
   return json({ complaint }, 201);
 }
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet(context) {
+  const { request, env } = context;
   if (!(await isAdminSession(request, env))) return json({ error: 'Dashboard-Anmeldung erforderlich.' }, 401);
   await ensureSchema(env.DB);
+
+  flushLater({ env, request, waitUntil: (task) => context.waitUntil(task) });
 
   const url = new URL(request.url);
   const page = parsePage(url.searchParams.get('page'));
@@ -203,17 +186,8 @@ export async function onRequestGet({ request, env }) {
     attachPhotos(complaints, []);
   }
 
-  const categories = await env.DB.prepare(
-    `SELECT DISTINCT category FROM complaints c
-     LEFT JOIN complaint_state s ON s.complaint_id = c.id
-     WHERE s.deleted_at IS NULL
-     ORDER BY category ASC`,
-  ).all();
-
   return json({
     complaints,
-    stats: await dashboardStats(env),
-    categories: categories.results.map((row) => row.category),
     pagination: { page, limit, hasMore },
   });
 }

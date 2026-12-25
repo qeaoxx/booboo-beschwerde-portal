@@ -11,6 +11,8 @@ import * as session from '../../functions/api/admin/session.js';
 import * as health from '../../functions/api/admin/health.js';
 import * as exportRoute from '../../functions/api/admin/export.js';
 import * as push from '../../functions/api/push.js';
+import * as pushFlush from '../../functions/api/push/flush.js';
+import * as pushTest from '../../functions/api/push/test.js';
 import * as importRoute from '../../functions/api/admin/import.js';
 
 const ORIGIN = 'https://portal.test';
@@ -26,6 +28,8 @@ const ROUTES = [
   [/^\/api\/admin\/export$/, exportRoute],
   [/^\/api\/admin\/import$/, importRoute],
   [/^\/api\/push$/, push],
+  [/^\/api\/push\/flush$/, pushFlush],
+  [/^\/api\/push\/test$/, pushTest],
 ];
 
 /** D1-Schnittstelle über echtem SQLite: fehlerhaftes SQL schlägt hier genauso fehl wie in Produktion. */
