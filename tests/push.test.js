@@ -149,9 +149,8 @@ test('switching off works per area or for the whole device', async (t) => {
   const phone = await device('x');
   const areas = () => portal.db.rows('SELECT audience FROM push_subscriptions ORDER BY audience').map((row) => row.audience);
   await subscribe(portal, 'office', phone, { quiet: true });
-  await subscribe(portal, 'counter', phone, { quiet: true });
-  await portal.json('/api/push', { method: 'DELETE', body: { endpoint: phone.subscription.endpoint, audience: 'office' } });
-  assert.deepEqual(areas(), ['counter']);
+  await portal.json('/api/push', { method: 'DELETE', body: { endpoint: phone.subscription.endpoint, audience: 'counter' } });
+  assert.deepEqual(areas(), ['office']);
   await portal.json('/api/push', { method: 'DELETE', body: { endpoint: phone.subscription.endpoint } });
   assert.deepEqual(areas(), []);
 });
@@ -256,4 +255,64 @@ test('the inbox can see which devices ring and try them out, the counter cannot'
   portal.cookies.delete('booboo_admin');
   assert.deepEqual(Object.keys((await portal.json('/api/push')).data), ['publicKey']);
   assert.equal((await portal.json('/api/push/test', { method: 'POST' })).status, 401);
+});
+
+test('answers ring only for the person who complained, never on a device of the inbox', async (t) => {
+  const sent = pushService(t);
+  const portal = await openPortal();
+  const his = await device('his');
+  const hers = await device('hers');
+  const { id } = await portal.submit();
+  const ring = async (body) => { sent.length = 0; await portal.json(`/api/complaints/${id}`, { method: 'PATCH', body }); await portal.settled(); return sent.map((item) => item.url.split('/').pop()); };
+
+  // Ein Gerät, das früher auf beiden Seiten angemeldet war, zählt sofort nur noch fürs Postfach.
+  await subscribe(portal, 'counter', his, { quiet: true });
+  portal.db.sqlite.exec("INSERT INTO push_subscriptions SELECT endpoint, 'office', p256dh, auth, created_at FROM push_subscriptions");
+  await subscribe(portal, 'counter', hers, { quiet: true });
+  assert.deepEqual(await ring({ responseText: 'Nur für dich.' }), ['hers']);
+  assert.deepEqual(await ring({ status: 'heard' }), ['hers']);
+  assert.equal((await portal.json('/api/push')).data.counter.devices.length, 1);
+
+  assert.equal((await subscribe(portal, 'counter', his)).data.code, 'office_device');
+  await subscribe(portal, 'office', his, { quiet: true });
+  assert.deepEqual(portal.db.rows("SELECT endpoint FROM push_subscriptions WHERE audience = 'counter'").map((row) => row.endpoint), [hers.subscription.endpoint]);
+
+  sent.length = 0;
+  await portal.submit();
+  await portal.settled();
+  assert.deepEqual(sent.map((item) => item.url.split('/').pop()), ['his'], 'and new complaints ring only for the inbox');
+});
+
+test('without the inbox password there is no way to read, answer or listen in', async (t) => {
+  pushService(t);
+  const his = await openPortal();
+  const own = await his.submit({ title: 'Ihre eigene' });
+  await his.json(`/api/complaints/${own.id}`, { method: 'PATCH', body: { responseText: 'Sorry', dueAt: '2027-01-01T00:00:00Z' } });
+  his.cookies.delete('booboo_admin');
+  const id = own.id;
+  const attempts = [
+    ['GET', '/api/complaints'], ['GET', '/api/complaints?trash=1'], ['GET', `/api/complaints/${id}`], ['PATCH', `/api/complaints/${id}`, { responseText: 'x' }],
+    ['DELETE', `/api/complaints/${id}`], ['POST', `/api/complaints/${id}/restore`], ['GET', '/api/admin/export'], ['GET', '/api/admin/health'],
+    ['POST', '/api/admin/health', { action: 'repair-orphans' }], ['POST', '/api/push/test'], ['POST', '/api/push/only', { endpoint: 'x' }],
+    ['POST', '/api/push', { audience: 'office', subscription: (await device('x')).subscription }],
+  ];
+  for (const [method, path, body] of attempts) assert.equal((await his.json(path, { method, body })).status, 401, `${method} ${path}`);
+  assert.equal((await his.json('/api/admin/session', { method: 'POST', body: { password: 'portal-pw' } })).status, 401, 'the portal password does not open the inbox');
+  const { data } = await his.json('/api/complaints/status', { method: 'POST', body: { ids: [id] } });
+  assert.deepEqual(Object.keys(data.complaints[0]).sort(), ['category', 'createdAt', 'id', 'mood', 'reaction', 'resolutionText', 'responseText', 'status', 'title']);
+});
+
+test('other inbox devices can be signed out, and equal passwords are pointed out', async (t) => {
+  pushService(t);
+  const portal = await openPortal();
+  const mine = await device('mine');
+  await subscribe(portal, 'office', await device('borrowed'), { quiet: true });
+  const only = () => portal.json('/api/push/only', { method: 'POST', body: { endpoint: mine.subscription.endpoint } });
+  assert.equal((await only()).status, 409, 'never signs out everyone');
+  await subscribe(portal, 'office', mine, { quiet: true });
+  await subscribe(portal, 'counter', await device('hers'), { quiet: true });
+  assert.equal((await only()).status, 200);
+  assert.deepEqual(portal.db.rows('SELECT endpoint FROM push_subscriptions ORDER BY audience').map((row) => row.endpoint.split('/').pop()), ['hers', 'mine']);
+  assert.equal((await portal.json('/api/admin/health')).data.samePassword, false);
+  assert.equal((await (await openPortal({ adminPassword: 'portal-pw' })).json('/api/admin/health')).data.samePassword, true);
 });

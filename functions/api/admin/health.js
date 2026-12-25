@@ -65,6 +65,8 @@ export async function onRequestGet({ request, env }) {
     }
   }
   return json({
+    // Beide Passwörter gleich hieße: Wer sich beschweren darf, käme auch ins Postfach.
+    samePassword: env.BOOBOO_PORTAL_PASSWORD === env.BOOBOO_ADMIN_PASSWORD,
     healthy: Number(cleanup?.count || 0) === 0 && !integrityResult?.missingCount && !integrityResult?.error,
     complaints: Number(complaints?.count || 0),
     photos: { count: Number(photos?.count || 0), bytes: Number(photos?.bytes || 0) },

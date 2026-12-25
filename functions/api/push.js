@@ -1,5 +1,5 @@
 import { json, requireSameOrigin } from '../../lib/http.js';
-import { AUDIENCES, lastOutcome, parseSubscription, removeSubscription, saveSubscription, sendTo, serviceName, subscriptionsFor, vapidKeys } from '../../lib/push.js';
+import { AUDIENCES, isOfficeDevice, lastOutcome, parseSubscription, removeSubscription, saveSubscription, sendTo, serviceName, subscriptionsFor, vapidKeys } from '../../lib/push.js';
 import { ensureSchema } from '../../lib/schema.js';
 import { isAdminSession } from '../../lib/security.js';
 
@@ -28,7 +28,11 @@ export async function onRequestPost({ request, env }) {
   if (!subscription || !AUDIENCES.has(body.audience)) return json({ error: 'Dieses Gerät lässt sich nicht anmelden.' }, 400);
   if (body.audience === 'office' && !(await isAdminSession(request, env))) return json({ error: 'Dashboard-Anmeldung erforderlich.' }, 401);
   await ensureSchema(env.DB);
+  if (body.audience === 'counter' && await isOfficeDevice(env.DB, subscription.endpoint)) {
+    return json({ error: 'Dieses Gerät klingelt schon fürs Postfach. Antworten klingeln nur bei der Person, die sich beschwert.', code: 'office_device' }, 409);
+  }
   await saveSubscription(env.DB, body.audience, subscription);
+  if (body.audience === 'office') await removeSubscription(env.DB, subscription.endpoint, 'counter');
   if (body.quiet) return json({ ok: true });
 
   const [result] = await sendTo(env.DB, [subscription], { ...WELCOME[body.audience], tag: 'willkommen' }, new URL(request.url).origin);

@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { setupBackup } from './backup.js';
 import { openPhotos, photoImage } from './photos.js';
-import { clearNotifications, joinOffice, nudgePush, showDevices } from './push.js';
+import { clearNotifications, nudgePush, renewPush, showDevices } from './push.js';
 import {
   $, $$, PRIORITIES, STATUSES, caseNumber, confirmDialog, el, emptyNote, formatBytes, formatDate, moodHeart, moodName, plural, say, stamp, toast,
 } from './ui.js';
@@ -81,7 +81,7 @@ async function load(quiet) {
     if (shown && (!view.openId || view.openId === shownId) && shown === JSON.stringify(find(shownId))) renderList(visibleItems(), shownId);
     else render();
     if (!quiet) {
-      joinOffice().then(showDevices).catch(() => undefined);
+      renewPush('office').then(showDevices).catch(() => undefined);
       await loadHealth();
     }
   } catch (error) {
@@ -502,6 +502,7 @@ async function loadHealth(deep = false) {
   try {
     const data = await api(`/api/admin/health${deep ? '?deep=1' : ''}`);
     photoBytes = data.photos.bytes;
+    say($('#password-warning'), data.samePassword ? 'Achtung: Portal und Postfach haben dasselbe Passwort. Damit kann jeder ins Postfach, der sich beschweren darf. Ändere BOOBOO_ADMIN_PASSWORD in Cloudflare.' : '');
     const scan = data.integrity;
     badge.textContent = data.healthy ? 'alles in Ordnung' : 'braucht einen Blick';
     badge.dataset.ok = String(data.healthy);

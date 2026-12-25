@@ -12,6 +12,7 @@ import * as health from '../../functions/api/admin/health.js';
 import * as exportRoute from '../../functions/api/admin/export.js';
 import * as push from '../../functions/api/push.js';
 import * as pushFlush from '../../functions/api/push/flush.js';
+import * as pushOnly from '../../functions/api/push/only.js';
 import * as pushTest from '../../functions/api/push/test.js';
 import * as importRoute from '../../functions/api/admin/import.js';
 
@@ -30,6 +31,7 @@ const ROUTES = [
   [/^\/api\/push$/, push],
   [/^\/api\/push\/flush$/, pushFlush],
   [/^\/api\/push\/test$/, pushTest],
+  [/^\/api\/push\/only$/, pushOnly],
 ];
 
 /** D1-Schnittstelle über echtem SQLite: fehlerhaftes SQL schlägt hier genauso fehl wie in Produktion. */
@@ -109,8 +111,8 @@ export class TestKV {
 }
 
 /** Ein Browser mit Cookies, der Anfragen durch Middleware und Routen schickt. */
-export function createPortal({ db = new TestD1().migrate(), assets = {} } = {}) {
-  const env = { DB: db, PHOTOS: new TestKV(), BOOBOO_PORTAL_PASSWORD: 'portal-pw', BOOBOO_ADMIN_PASSWORD: 'admin-pw' };
+export function createPortal({ db = new TestD1().migrate(), assets = {}, adminPassword = 'admin-pw' } = {}) {
+  const env = { DB: db, PHOTOS: new TestKV(), BOOBOO_PORTAL_PASSWORD: 'portal-pw', BOOBOO_ADMIN_PASSWORD: adminPassword };
   const cookies = new Map();
   const background = [];
   const waitUntil = (task) => { background.push(task); };
@@ -149,7 +151,7 @@ export function createPortal({ db = new TestD1().migrate(), assets = {} } = {}) 
     send,
     settled: () => Promise.all(background.splice(0)),
     enter: () => send('/login', { method: 'POST', body: new URLSearchParams({ password: 'portal-pw' }) }),
-    unlock: () => send('/api/admin/session', { method: 'POST', body: { password: 'admin-pw' } }),
+    unlock: () => send('/api/admin/session', { method: 'POST', body: { password: adminPassword } }),
     async submit(fields = {}, photos = []) {
       const form = new FormData();
       const values = { submissionId: crypto.randomUUID(), title: 'Die letzte Pommes', details: 'Einfach weg.', category: 'Essen & Trinken', mood: '😤', priority: '', ...fields };

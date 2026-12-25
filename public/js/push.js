@@ -1,8 +1,7 @@
 import { api } from './api.js';
-import { $, formatDate, plural, say, storage, toast } from './ui.js';
+import { $, confirmDialog, formatDate, plural, say, storage, toast } from './ui.js';
 
 const KEY = 'booboo-push';
-const DECLINED = 'booboo-push-aus';
 const AREAS = {
   counter: {
     off: 'Du reichst Beschwerden ein? Lass es klingeln, sobald eine davon beantwortet wird.',
@@ -71,6 +70,9 @@ function render(area) {
     card.hidden = !needsApp && area === 'counter';
     text = needsApp ? `${AREAS[area].off} ${IPHONE}` : 'Dieser Browser kann keine Benachrichtigungen empfangen. Nimm dafür dein Handy.';
     action = false;
+  } else if (area === 'counter' && enabledAreas().includes('office')) {
+    text = 'Dieses Gerät klingelt fürs Postfach. Antworten klingeln nur bei der Person, die sich beschwert.';
+    action = false;
   } else if (Notification.permission === 'denied') {
     text = BLOCKED;
     action = false;
@@ -98,6 +100,7 @@ export async function showDevices() {
   ].filter(Boolean).join(' ');
   $('#push-devices').classList.toggle('is-warning', !office.devices.length || (office.last && office.last.outcome !== 'delivered'));
   $('#push-test').hidden = !office.devices.length;
+  $('#push-only').hidden = office.devices.length < 2 || !enabledAreas().includes('office');
 }
 
 async function ringTest(button) {
@@ -108,6 +111,26 @@ async function ringTest(button) {
     toast(arrived === results.length
       ? `Probe an ${plural(arrived, 'Gerät', 'Geräte')} verschickt. Klingelt es nicht, prüfe dort „Nicht stören“ und die Mitteilungen.`
       : `Nur ${arrived} von ${results.length} Geräten erreicht. Schalte die Klingel auf dem fehlenden Gerät neu ein.`);
+    await showDevices();
+  } catch (error) {
+    toast(error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function keepOnlyThisDevice(button) {
+  const sure = await confirmDialog({
+    title: 'Nur dieses Gerät?',
+    text: 'Neue Beschwerden klingeln dann nur noch hier. Alle anderen Geräte werden vom Postfach abgemeldet.',
+    confirm: 'Andere abmelden',
+  });
+  if (!sure) return;
+  button.disabled = true;
+  try {
+    const { subscription } = await currentSubscription();
+    await api('/api/push/only', { method: 'POST', body: { endpoint: subscription?.endpoint || '' } });
+    toast('Neue Beschwerden klingeln nur noch hier.');
     await showDevices();
   } catch (error) {
     toast(error.message);
@@ -127,7 +150,7 @@ async function switchOn(area) {
   const subscription = await subscribe();
   await api('/api/push', { method: 'POST', body: { audience: area, subscription } });
   remember(area, true);
-  storage.set(DECLINED, storage.get(DECLINED, []).filter((other) => other !== area));
+  if (area === 'office') remember('counter', false); // Der Server hat das Gerät vom Schalter abgemeldet.
 }
 
 async function switchOff(area) {
@@ -137,7 +160,6 @@ async function switchOff(area) {
     if (enabledAreas().every((other) => other === area)) await subscription.unsubscribe();
   }
   remember(area, false);
-  storage.set(DECLINED, [...new Set([...storage.get(DECLINED, []), area])]);
   toast('Benachrichtigungen sind aus.');
 }
 
@@ -146,23 +168,11 @@ export async function renewPush(area) {
   if (!supported || Notification.permission !== 'granted' || !enabledAreas().includes(area)) return;
   try {
     await api('/api/push', { method: 'POST', body: { audience: area, subscription: await subscribe(), quiet: true } });
-  } catch { /* Beim nächsten Öffnen wird es erneut versucht. */ }
-}
-
-/** Wer Benachrichtigungen erlaubt hat und das Postfach öffnet, will neue Beschwerden hören – außer er hat es hier ausgeschaltet. */
-export async function joinOffice() {
-  if (!supported || Notification.permission !== 'granted') return;
-  if (enabledAreas().includes('office')) {
-    await renewPush('office');
-    return;
+  } catch (error) {
+    if (error.code !== 'office_device') return; // Sonst wird es beim nächsten Öffnen erneut versucht.
+    remember('counter', false);
+    render('counter');
   }
-  if (storage.get(DECLINED, []).includes('office')) return;
-  try {
-    await api('/api/push', { method: 'POST', body: { audience: 'office', subscription: await subscribe(), quiet: true } });
-    remember('office', true);
-    render('office');
-    toast('Dieses Gerät klingelt jetzt auch bei neuen Beschwerden.');
-  } catch { /* Der Schalter „Einschalten“ bleibt sichtbar. */ }
 }
 
 /** Räumt Benachrichtigungen weg, deren Beschwerde gerade gelesen wird. */
@@ -177,7 +187,6 @@ export async function clearNotifications(ids) {
 export async function forgetPush() {
   if (!supported || !enabledAreas().length) return;
   storage.remove(KEY);
-  storage.remove(DECLINED);
   const { subscription } = await currentSubscription();
   if (!subscription) return;
   await Promise.allSettled([
@@ -202,11 +211,12 @@ export function setupPush(onRefresh) {
       } catch (problem) {
         say(error, problem.status ? problem.message : 'Das hat auf diesem Gerät nicht geklappt. Bitte versuch es noch einmal.');
       }
-      render(area);
+      Object.keys(AREAS).forEach(render);
       if (area === 'office') showDevices().catch(() => undefined);
     });
   }
   $('#push-test').addEventListener('click', (event) => ringTest(event.currentTarget));
+  $('#push-only').addEventListener('click', (event) => keepOnlyThisDevice(event.currentTarget));
   if (!('serviceWorker' in navigator)) return;
   navigator.serviceWorker.register('/sw.js').catch(() => undefined);
   navigator.serviceWorker.addEventListener('message', ({ data }) => {
